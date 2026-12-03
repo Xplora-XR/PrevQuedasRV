@@ -24,6 +24,7 @@
   var current = null;
   var loadToken = 0;
   var envList = []; // ambientes publicados (ambientes/index.json)
+  var semRede = false; // a ultima lista veio do cache, nao da rede
 
   // ------------------------------------------------------------------ audio
   // Um unico elemento para as narracoes: tocar uma nova interrompe a anterior.
@@ -170,7 +171,11 @@
     });
   }
   function loadEnvList() {
-    return fetchJson('ambientes/index.json').then(function (d) {
+    return fetch('ambientes/index.json', { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('index.json: ' + r.status);
+      semRede = r.headers.get('X-Sem-Rede') === '1'; // veio do cache do service worker
+      return r.json();
+    }).then(function (d) {
       envList = (d.ambientes || []).filter(function (a) { return a.published; });
     }).catch(function () { envList = []; });
   }
@@ -273,25 +278,32 @@
     page = Math.max(0, Math.min(pages - 1, page));
     uiText(p, 'Outros ambientes', 0, 383, 900, 90, { color: '#323232', size: 0.8 });
     var items = envList.slice(page * PER_PAGE, page * PER_PAGE + PER_PAGE);
-    items.forEach(function (a, i) {
+    uiTextButton(p, 'Voltar ao menu', 0, -403, 360, 70, function () { goTo('menu'); });
+    if (page > 0) uiTextButton(p, '‹ Anterior', -560, -403, 260, 70, function () { goTo('lista:' + (page - 1)); });
+    if (page < pages - 1) uiTextButton(p, 'Próxima ›', 560, -403, 260, 70, function () { goTo('lista:' + (page + 1)); });
+    return Promise.all(items.map(offlinePronto)).then(function (prontos) { items.forEach(function (a, i) {
+      var ok = prontos[i];
       var col = i % 3, row = Math.floor(i / 3);
       var cols = Math.min(3, items.length - row * 3); // linha incompleta fica centralizada
       // deixa um vao no centro: a mira comeca ali e nao deve abrir nada sozinha
       var x = (col - (cols - 1) / 2) * 420, y = row === 0 ? 172 : -172;
       var card = document.createElement('a-entity');
       card.setAttribute('geometry', { primitive: 'plane', width: 380 * PX, height: 300 * PX });
-      card.setAttribute('material', { color: '#dbdbdb', shader: 'flat' });
+      card.setAttribute('material', { color: ok ? '#dbdbdb' : '#9aa9a9', shader: 'flat' });
       card.setAttribute('position', (x * PX) + ' ' + (y * PX) + ' 0.01');
       p.appendChild(card);
-      if (a.thumb) uiImage(card, a.thumb + '?v=' + encodeURIComponent(a.updatedAt || ''), 0, 35, 360, 203, { color: '#ffffff', transparent: false });
+      if (!ok) uiText(card, 'precisa de internet', 0, 35, 360, 203, { color: '#ffffff', background: '#6f7f7f', size: 0.5 });
+      else if (a.thumb) uiImage(card, a.thumb + '?v=' + encodeURIComponent(a.updatedAt || ''), 0, 35, 360, 203, { color: '#ffffff', transparent: false });
       else uiText(card, a.type === 'photo' ? '360°' : '3D', 0, 35, 360, 203, { color: '#ffffff', background: '#7fb3b4', size: 0.5 });
-      uiText(card, a.name, 0, -110, 360, 56, { color: '#323232', size: 0.62 });
-      uiButton(card, function () { goTo('amb:' + a.id); });
-    });
-    if (page > 0) uiTextButton(p, '‹ Anterior', -560, -403, 260, 70, function () { goTo('lista:' + (page - 1)); });
-    if (page < pages - 1) uiTextButton(p, 'Próxima ›', 560, -403, 260, 70, function () { goTo('lista:' + (page + 1)); });
-    uiTextButton(p, 'Voltar ao menu', 0, -403, 360, 70, function () { goTo('menu'); });
-    return Promise.resolve();
+      uiText(card, a.name, 0, -110, 360, 56, { color: ok ? '#323232' : '#4a5555', size: 0.62 });
+      if (ok) uiButton(card, function () { goTo('amb:' + a.id); }); // desabilitado: sem clique, nada trava
+    }); });
+  }
+  // Com internet todo ambiente abre. Sem internet, so os que o service worker ja baixou inteiros (sw.js).
+  function offlinePronto(a) {
+    if (!semRede && navigator.onLine) return Promise.resolve(true);
+    if (!window.caches) return Promise.resolve(false);
+    return caches.match('ambientes/' + a.id + '/.completo').then(function (r) { return !!r; }, function () { return false; });
   }
 
   function buildTutorial() {

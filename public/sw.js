@@ -1,13 +1,14 @@
 /*
  * Service worker do App do visitante: deixa o app e as Cenas originais disponiveis offline.
- * Os ambientes (ambientes/) e o editor nao passam por aqui: vao direto para a rede.
+ * Ambientes publicados (ambientes/) ficam no cache AMB depois de abertos uma vez com internet;
+ * os nao publicados e o editor vao direto para a rede.
  *
  * A lista ARQUIVOS e a VERSAO sao geradas por `npm run pwa` (tools/pwa.js), que o workflow do
  * Pages tambem roda antes de publicar. A VERSAO muda quando qualquer arquivo muda, e isso
  * faz o navegador instalar este service worker de novo.
  */
 // pwa:inicio (gerado, nao edite a mao)
-const VERSAO = "6543411a1f3f";
+const VERSAO = "bf197c63e959";
 const ARQUIVOS = [
  "assets/audio/escolha-cena.mp3",
  "assets/audio/prev-ban-barras.mp3",
@@ -102,6 +103,11 @@ self.addEventListener('fetch', (e) => {
   if ((req.method !== 'GET' && req.method !== 'HEAD') || !req.url.startsWith(BASE)) return;
   let rel = req.url.slice(BASE.length).split(/[?#]/)[0];
   if (req.mode === 'navigate' && rel === '') rel = 'index.html'; // ./?cena=2 abre o mesmo index.html
+  if (rel.startsWith('ambientes/')) {
+    if (/editor\.html/.test(req.referrer)) return; // o editor sempre quer a versao atual do disco
+    if (rel === 'ambientes/index.json') return e.respondWith(lerIndice(req));
+    return e.respondWith(arquivoDeAmbiente(e, req, rel));
+  }
   if (!ARQUIVOS.includes(rel)) return;
   e.respondWith(caches.match(BASE + rel).then((res) => {
     if (!res) return fetch(req);
@@ -109,6 +115,98 @@ self.addEventListener('fetch', (e) => {
     return comRange(req, res);
   }));
 });
+
+// ------------------------------------------------------------------ ambientes
+// Um cache so (AMB) para todos os ambientes. Cada arquivo fica em BASE + 'ambientes/<id>/...'.
+// AMB + 'ambientes/<id>/.completo' marca que o ambiente inteiro (com narracoes) ja foi baixado.
+// AMB + 'ambientes/index.json' e a ultima lista vista com internet.
+const AMB = 'ambientes';
+const INDICE = BASE + 'ambientes/index.json';
+const marca = (id) => BASE + 'ambientes/' + id + '/.completo';
+let indice = null; // { id: { published, updatedAt } } da ultima lista
+
+async function lerIndice(req) {
+  const c = await caches.open(AMB);
+  let res;
+  try { res = await fetch(req); } catch (err) {
+    const salvo = await c.match(INDICE);
+    if (!salvo) throw err;
+    // avisa o app que esta sem rede: navigator.onLine fica true em Wi-Fi sem internet
+    const h = new Headers(salvo.headers); h.set('X-Sem-Rede', '1');
+    return new Response(salvo.body, { status: salvo.status, headers: h });
+  }
+  if (!res.ok) return res;
+  try {
+    const novo = porId(await res.clone().json());
+    const velho = indice || porId(await (await c.match(INDICE))?.json().catch(() => null));
+    // ambiente alterado, despublicado ou apagado: joga fora o que estava no cache
+    const mudou = Object.keys(velho).filter((id) => !novo[id]?.published || novo[id].updatedAt !== velho[id].updatedAt);
+    for (const id of mudou) {
+      const pre = BASE + 'ambientes/' + id + '/';
+      for (const k of await c.keys()) if (k.url.startsWith(pre)) await c.delete(k);
+    }
+    await c.put(INDICE, res.clone());
+    indice = novo;
+  } catch (err) { console.warn('sw: indice de ambientes', err); }
+  return res;
+}
+function porId(d) {
+  const r = {};
+  for (const a of (d && d.ambientes) || []) r[a.id] = { published: !!a.published, updatedAt: a.updatedAt };
+  return r;
+}
+async function publicado(id) {
+  if (!indice) indice = porId(await (await caches.match(INDICE))?.json().catch(() => null));
+  return !!indice[id]?.published;
+}
+
+async function arquivoDeAmbiente(e, req, rel) {
+  const url = BASE + rel;
+  const id = rel.split('/')[1];
+  let res = await caches.match(url, { cacheName: AMB });
+  if (!res && req.method === 'GET' && await publicado(id)) {
+    await baixar(url);
+    res = await caches.match(url, { cacheName: AMB });
+  }
+  if (rel.endsWith('/ambiente.json') && await publicado(id)) e.waitUntil(completar(id).catch(() => {}));
+  if (!res) return fetch(req);
+  if (req.method === 'HEAD') return new Response(null, { status: res.status, headers: res.headers });
+  return comRange(req, res);
+}
+
+// Um download por arquivo, mesmo que a pagina e completar() pecam o mesmo ao mesmo tempo
+// (o modelo da Casa com Texturas tem ~38 MB). Resolve true se o arquivo ficou no cache.
+const baixando = new Map();
+function baixar(url) {
+  if (!baixando.has(url)) {
+    baixando.set(url, (async () => {
+      try {
+        const res = await fetch(url, { cache: 'no-cache' });
+        if (!res.ok) return false;
+        await (await caches.open(AMB)).put(url, res);
+        return true;
+      } catch (err) { return false; } // sem rede ou sem espaco: a pagina tenta direto na rede
+      finally { baixando.delete(url); }
+    })());
+  }
+  return baixando.get(url);
+}
+
+// Baixa tudo que o ambiente usa (narracoes dos pontos so tocam no clique) e marca como completo.
+async function completar(id) {
+  const c = await caches.open(AMB);
+  if (await c.match(marca(id))) return;
+  const json = await c.match(BASE + 'ambientes/' + id + '/ambiente.json');
+  if (!json) return;
+  const pre = 'ambientes/' + id + '/';
+  const urls = new Set([BASE + pre + 'ambiente.json']);
+  (function andar(v) {
+    if (typeof v === 'string') { if (v.startsWith(pre)) urls.add(BASE + v.split(/[?#]/)[0]); }
+    else if (v && typeof v === 'object') Object.values(v).forEach(andar);
+  })(await json.json());
+  for (const u of urls) if (!(await c.match(u)) && !(await baixar(u))) return; // fica para a proxima abertura
+  if (await publicado(id)) await c.put(marca(id), new Response(indice[id].updatedAt || ''));
+}
 
 // <audio>/<video> pedem pedacos (Range); o cache guarda o arquivo inteiro, entao recortamos aqui.
 async function comRange(req, res) {
