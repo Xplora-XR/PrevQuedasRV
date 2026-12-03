@@ -1,0 +1,129 @@
+/*
+ * Service worker do App do visitante: deixa o app e as Cenas originais disponiveis offline.
+ * Os ambientes (ambientes/) e o editor nao passam por aqui: vao direto para a rede.
+ *
+ * A lista ARQUIVOS e a VERSAO sao geradas por `npm run pwa` (tools/pwa.js), que o workflow do
+ * Pages tambem roda antes de publicar. A VERSAO muda quando qualquer arquivo muda, e isso
+ * faz o navegador instalar este service worker de novo.
+ */
+// pwa:inicio (gerado, nao edite a mao)
+const VERSAO = "9318a20640a8";
+const ARQUIVOS = [
+ "assets/audio/escolha-cena.mp3",
+ "assets/audio/prev-ban-barras.mp3",
+ "assets/audio/prev-ban-lixeira.mp3",
+ "assets/audio/prev-ban-piso-anti-derrapante.mp3",
+ "assets/audio/prev-ban-tapetes.mp3",
+ "assets/audio/prev-ban-torneira.mp3",
+ "assets/audio/prev-pergunta-prev.mp3",
+ "assets/audio/prev-quarto-canaleta.mp3",
+ "assets/audio/prev-quarto-luminaria.mp3",
+ "assets/audio/prev-quarto-mesa-cabeceira.mp3",
+ "assets/audio/prev-quarto-puxadores.mp3",
+ "assets/audio/prev-quarto-sapatos-guardados.mp3",
+ "assets/audio/riscos-ban-box.mp3",
+ "assets/audio/riscos-ban-lixeira.mp3",
+ "assets/audio/riscos-ban-piso-molhado.mp3",
+ "assets/audio/riscos-ban-tapete.mp3",
+ "assets/audio/riscos-ban-torneira.mp3",
+ "assets/audio/riscos-pergunta-risco.mp3",
+ "assets/audio/riscos-quarto-criado-mudo.mp3",
+ "assets/audio/riscos-quarto-fios.mp3",
+ "assets/audio/riscos-quarto-puxador.mp3",
+ "assets/audio/riscos-quarto-sapatos.mp3",
+ "assets/models/banheiro-risco.glb",
+ "assets/models/banheiro.glb",
+ "assets/models/canaleta.glb",
+ "assets/models/icone-home.glb",
+ "assets/models/pia.glb",
+ "assets/models/piso-antiderrapante.glb",
+ "assets/models/piso-molhado-1.glb",
+ "assets/models/quarto-risco.glb",
+ "assets/models/quarto.glb",
+ "assets/models/sapateira.glb",
+ "assets/models/sapato.glb",
+ "assets/models/tapete.glb",
+ "assets/models/vaso.glb",
+ "assets/textures/couro-gimp.png",
+ "assets/textures/lajota-madeira-gimp.png",
+ "assets/textures/madeira-escura-gimp.png",
+ "assets/textures/madeira-gimp.png",
+ "assets/textures/paper-gimp.png",
+ "assets/textures/pedra-gimp.png",
+ "assets/textures/piso-gimp.png",
+ "assets/textures/piso-molhado-risco.png",
+ "assets/textures/piso-molhado.png",
+ "assets/textures/tapete-anti-derrapante-gimp.png",
+ "assets/textures/tapete.png",
+ "assets/textures/tecido-gimp.png",
+ "assets/ui/barra-progress.png",
+ "assets/ui/barra-video.png",
+ "assets/ui/bt-bolinha.png",
+ "assets/ui/bt-pause.png",
+ "assets/ui/bt-play.png",
+ "assets/ui/icon-192.png",
+ "assets/ui/icon-maskable-512.png",
+ "assets/ui/logo.png",
+ "assets/ui/prev-banheiro.png",
+ "assets/ui/prev-quarto.png",
+ "assets/ui/risco-banheiro.png",
+ "assets/ui/risco-quarto.png",
+ "assets/video/tutorial-rv.mp4",
+ "css/app.css",
+ "data/scenes.js",
+ "index.html",
+ "js/app.js",
+ "js/components.js",
+ "js/engine.js",
+ "js/stereo.js",
+ "manifest.json",
+ "vendor/aframe.min.js"
+];
+// pwa:fim
+
+const CACHE = 'app-' + VERSAO;
+const BASE = self.registration.scope; // funciona em /PrevQuedasRV/ e na raiz de um dominio
+
+self.addEventListener('install', (e) => {
+  self.skipWaiting(); // atualizacao silenciosa: a versao nova assume sem perguntar ao usuario
+  e.waitUntil(caches.open(CACHE).then((c) =>
+    c.addAll(ARQUIVOS.map((f) => new Request(BASE + f, { cache: 'reload' })))));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys()
+    .then((ks) => Promise.all(ks.filter((k) => k.startsWith('app-') && k !== CACHE).map((k) => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  // HEAD tambem: o A-Frame faz HEAD para ver o Content-Type antes de carregar imagens do material (src)
+  if ((req.method !== 'GET' && req.method !== 'HEAD') || !req.url.startsWith(BASE)) return;
+  let rel = req.url.slice(BASE.length).split(/[?#]/)[0];
+  if (req.mode === 'navigate' && rel === '') rel = 'index.html'; // ./?cena=2 abre o mesmo index.html
+  if (!ARQUIVOS.includes(rel)) return;
+  e.respondWith(caches.match(BASE + rel).then((res) => {
+    if (!res) return fetch(req);
+    if (req.method === 'HEAD') return new Response(null, { status: res.status, headers: res.headers });
+    return comRange(req, res);
+  }));
+});
+
+// <audio>/<video> pedem pedacos (Range); o cache guarda o arquivo inteiro, entao recortamos aqui.
+async function comRange(req, res) {
+  const m = /^bytes=(\d+)-(\d*)$/.exec(req.headers.get('range') || '');
+  if (!m) return res;
+  const buf = await res.arrayBuffer();
+  const ini = +m[1];
+  const fim = m[2] ? Math.min(+m[2], buf.byteLength - 1) : buf.byteLength - 1;
+  if (ini > fim) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + buf.byteLength } });
+  return new Response(buf.slice(ini, fim + 1), {
+    status: 206,
+    headers: {
+      'Content-Type': res.headers.get('Content-Type') || '',
+      'Content-Range': 'bytes ' + ini + '-' + fim + '/' + buf.byteLength,
+      'Content-Length': String(fim - ini + 1)
+    }
+  });
+}

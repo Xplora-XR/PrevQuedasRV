@@ -3,7 +3,7 @@ name: Publicar no GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ['public/**', '.github/workflows/pages.yml']
+    paths: ['public/**', 'tools/pwa.js', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -24,6 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - run: node tools/pwa.js   # lista de pre-cache e versao do service worker sempre em dia
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

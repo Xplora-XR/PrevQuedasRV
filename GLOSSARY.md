@@ -1,0 +1,31 @@
+# PrevQuedasRV
+
+Realidade virtual no celular para prevenção de quedas em casa: o visitante percorre cômodos e aprende a reconhecer riscos.
+
+## Partes do sistema
+
+**App do visitante**:
+A experiência em RV que a pessoa usa no celular, com ou sem óculos Cardboard. É a única parte que vai para o celular.
+_Avoid_: site, player, sistema
+
+**Aplicativo instalado**:
+O App do visitante adicionado à tela inicial do Android, aberto por um ícone como um app de loja e utilizável sem internet.
+_Avoid_: APK, app nativo, atalho
+
+**Editor**:
+A ferramenta de PC em que a equipe cria e publica ambientes. Não faz parte do Aplicativo instalado.
+_Avoid_: CMS, painel
+
+## Conteúdo
+
+**Cena original**:
+Um dos cômodos herdados do app Unity original, que vem sempre com o App do visitante.
+_Avoid_: fase, nível
+
+**Ambiente**:
+Um cômodo ou foto 360° criado no Editor, com riscos, narrações e pontos de teleporte.
+_Avoid_: cena (reservado para Cena original), mapa
+
+**Ambiente publicado**:
+Um Ambiente que o Editor liberou para aparecer no App do visitante. Os não publicados existem apenas para a equipe.
+_Avoid_: ambiente ativo, ambiente visível
