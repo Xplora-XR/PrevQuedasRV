@@ -48,7 +48,7 @@ npm run vendor       # recopia OrbitControls/TransformControls para public/vendo
 ### Publicação (GitHub Pages)
 
 O workflow `.github/workflows/pages.yml` publica a pasta `public/` a cada push na `main` que mexa nela.
-O site fica em https://manoeleric1212.github.io/PrevQuedasRV/. Como o Pages é estático, só o **app** funciona
+O site fica em https://xplora-xr.github.io/PrevQuedasRV/. Como o Pages é estático, só o **app** funciona
 lá. O **editor** precisa do `tools/server.js` e roda localmente. Para publicar ambientes novos, crie-os no editor
 local, marque como publicados e faça commit/push da pasta `public/ambientes/`.
 
