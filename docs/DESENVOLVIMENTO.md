@@ -52,6 +52,17 @@ O site fica em https://xplora-xr.github.io/PrevQuedasRV/. Como o Pages é estát
 lá. O **editor** precisa do `tools/server.js` e roda localmente. Para publicar ambientes novos, crie-os no editor
 local, marque como publicados e faça commit/push da pasta `public/ambientes/`.
 
+### Aplicativo instalado (PWA)
+
+O App do visitante pode ser instalado pelo Chrome do Android, no menu ⋮ → "Instalar app" (veja a [ADR 0001](adr/0001-pwa-em-vez-de-loja.md)).
+O `public/manifest.json` define o nome, os ícones (`assets/ui/icon-*.png`) e a abertura em tela cheia. O `public/sw.js` guarda o
+app e as Cenas originais para uso offline. Os ambientes e o editor não passam pelo service worker.
+
+A lista de arquivos do pré-cache e a versão do `sw.js` são geradas por `npm run pwa` (`tools/pwa.js`). O workflow do Pages
+roda esse comando antes de publicar, mas rode também localmente para testar offline depois de mexer no app ou em `assets/`.
+Quando a versão muda, o celular baixa tudo de novo e passa a usar a versão nova na abertura seguinte, sem avisar o usuário.
+Use só caminhos relativos no app: o mesmo código precisa funcionar em `/PrevQuedasRV/` e na raiz de um domínio próprio.
+
 O servidor aceita `--port` e `--host` (padrão `127.0.0.1`). Para abrir pela rede local, use `node tools/server.js --host 0.0.0.0`.
 Nesse caso o giroscópio do celular só funciona em `localhost` ou HTTPS.
 
