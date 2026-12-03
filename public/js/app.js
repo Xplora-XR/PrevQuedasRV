@@ -480,6 +480,42 @@
   });
   document.getElementById('btn-cardboard').addEventListener('click', function () { start('cardboard'); });
   document.getElementById('btn-magic').addEventListener('click', function () { start('magic'); });
+
+  // ------------------------------------------------------------------ instalar o app (PWA)
+  // O Chrome avisa (beforeinstallprompt) quando da para instalar. Sem esse aviso no Android (WhatsApp,
+  // Instagram, Samsung Internet...), mostramos como instalar pelo Chrome.
+  var btnInstall = document.getElementById('btn-install');
+  var installHint = document.getElementById('install-hint');
+  var installPrompt = null;
+  var installed = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || !!window.ReactNativeWebView;
+  // Marca no localStorage (compartilhado entre o app instalado e o Chrome): numa aba do Chrome com o app
+  // ja instalado o Chrome nao avisa nada, e a marca evita mostrar a instrucao de instalar.
+  function markInstalled(on) { try { if (on) localStorage.setItem('prevquedas.instalado', '1'); else localStorage.removeItem('prevquedas.instalado'); } catch (e) {} }
+  function wasInstalled() { try { return localStorage.getItem('prevquedas.instalado') === '1'; } catch (e) { return false; } }
+  if (installed) markInstalled(true);
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); // no lugar da mini-barra do Chrome, usamos o nosso botao
+    if (installed) return; // aberto pelo icone: o Chrome as vezes ainda avisa logo depois de instalar
+    markInstalled(false); // o Chrome so avisa quando o app nao esta instalado (foi desinstalado)
+    installPrompt = e;
+    btnInstall.hidden = false;
+    installHint.hidden = true;
+  });
+  btnInstall.addEventListener('click', function () {
+    btnInstall.hidden = true; // cada aviso abre o dialogo uma vez so
+    if (installPrompt) installPrompt.prompt();
+    installPrompt = null;
+  });
+  window.addEventListener('appinstalled', function () {
+    installed = true;
+    markInstalled(true);
+    btnInstall.hidden = installHint.hidden = true;
+  });
+  // shortcut: a marca fica se o app for desinstalado e o link aberto fora do Chrome (sem aviso do Chrome que a apague):
+  // ai a instrucao nao aparece. Se incomodar, trocar por navigator.getInstalledRelatedApps() (exige URL absoluta no manifest).
+  if (!installed && !wasInstalled() && /Android/i.test(navigator.userAgent)) {
+    setTimeout(function () { if (!installPrompt && !installed) installHint.hidden = false; }, 3000);
+  }
   document.getElementById('btn-toggle-stereo').addEventListener('click', function (e) {
     e.stopPropagation();
     setStereo(!sceneEl.systems['stereo-mode'].data.enabled);

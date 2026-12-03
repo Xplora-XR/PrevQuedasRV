@@ -15,6 +15,7 @@ html, body { margin: 0; height: 100%; background: #000; font-family: system-ui, 
   display: block; width: 100%; margin: 10px 0; padding: 16px; font-size: 18px;
   border-radius: 12px; border: 0; cursor: pointer; font-weight: 600;
 }
+.intro-card button[hidden] { display: none; }
 .intro-card .primary { background: #fff; color: #00686a; }
 .intro-card .secondary { background: transparent; color: #fff; border: 2px solid rgba(255,255,255,.8); }
 
