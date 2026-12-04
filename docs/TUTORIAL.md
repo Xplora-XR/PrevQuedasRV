@@ -37,7 +37,8 @@ Para usar o app no **celular**, a pessoa responsável conecta o celular ao compu
 Escolha como usar:
 
 - **Usar com óculos (Cardboard)**: a tela se divide em duas imagens, uma para cada olho. Coloque o celular
-  deitado (na horizontal) dentro do óculos.
+  deitado (na horizontal) dentro do óculos. Em aparelhos com WebXR (como o Meta Quest), entra direto no
+  modo VR do próprio aparelho.
 - **Ver sem óculos**: o celular funciona como uma "janela". Mova o celular para olhar em volta.
   No computador, arraste com o mouse.
 
@@ -102,6 +103,8 @@ Há duas formas:
 ![Modo Cardboard](img/app-cardboard.png)
 
 - O botão 👓 no canto da tela liga e desliga o modo óculos a qualquer momento.
+- Em aparelhos com WebXR, o modo óculos é o VR do próprio aparelho. Nele os botões da tela somem:
+  para sair, use o "voltar" do sistema (ou o menu do óculos), e o 👓 aparece de novo.
 - A linha no meio da tela ajuda a encaixar o celular centralizado no óculos.
 - Tudo funciona do mesmo jeito: a mira fica no centro de cada olho.
 

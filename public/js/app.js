@@ -479,10 +479,19 @@
     recenter.object3D.position.y = 0;
     document.getElementById('btn-toggle-stereo').hidden = document.getElementById('intro').hidden === false;
   });
+  var xrSupported = false; // aparelho com WebXR immersive-vr: o modo oculos usa a tela dividida nativa do A-Frame
   if (navigator.xr && navigator.xr.isSessionSupported) {
     navigator.xr.isSessionSupported('immersive-vr').then(function (ok) {
+      xrSupported = ok;
       if (ok) document.getElementById('btn-xr').hidden = false;
     }).catch(function () {});
+  }
+  // Modo oculos nativo; se a entrada falhar, liga o Cardboard proprio (reserva).
+  // Precisa ser chamado direto no gesto do usuario.
+  function enterNativeVR() {
+    var p;
+    try { p = sceneEl.enterVR(); } catch (e) { p = Promise.reject(e); }
+    if (p && p.catch) p.catch(function (e) { console.warn('nao foi possivel entrar em VR', e); setStereo(true); });
   }
 
   document.getElementById('btn-xr').addEventListener('click', function () {
@@ -490,7 +499,11 @@
     if (p && p.catch) p.catch(function (e) { console.warn('nao foi possivel entrar em VR', e); });
     start('xr');
   });
-  document.getElementById('btn-cardboard').addEventListener('click', function () { start('cardboard'); });
+  document.getElementById('btn-cardboard').addEventListener('click', function () {
+    if (!xrSupported) { start('cardboard'); return; }
+    enterNativeVR();
+    start('xr'); // sem tela cheia nem trava de paisagem, como o "Entrar em VR"
+  });
   document.getElementById('btn-magic').addEventListener('click', function () { start('magic'); });
 
   // ------------------------------------------------------------------ instalar o app (PWA)
@@ -530,7 +543,9 @@
   }
   document.getElementById('btn-toggle-stereo').addEventListener('click', function (e) {
     e.stopPropagation();
-    setStereo(!sceneEl.systems['stereo-mode'].data.enabled);
+    if (sceneEl.systems['stereo-mode'].data.enabled) setStereo(false);
+    else if (xrSupported) enterNativeVR();
+    else setStereo(true);
   });
 
   // API para o app nativo (React Native) e para testes
