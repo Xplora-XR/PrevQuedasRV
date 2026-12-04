@@ -19,7 +19,7 @@ _Avoid_: CMS, painel
 ## Visualização
 
 **Modo de visualização**:
-Como a pessoa entra no App do visitante: Cardboard, Sem óculos ou Óculos de RV.
+Como a pessoa entra no App do visitante: Cardboard, Sem óculos ou Óculos de RV. Cardboard e Óculos de RV usam o VR nativo do aparelho (WebXR); sem WebXR só existe Sem óculos.
 _Avoid_: modo VR, modo estéreo
 
 **Rastreamento**:
@@ -27,7 +27,7 @@ O que o aparelho percebe da cabeça do Visitante: **só rotação** (Cardboard, 
 _Avoid_: 3DoF/6DoF fora de contexto técnico
 
 **Ajustes de visualização**:
-Altura dos olhos e inclinação de conforto, escolhidas pelo Facilitador. Valem só com Rastreamento só rotação; com rotação e posição vale a altura real da pessoa. A altura é da pessoa, não do Ambiente.
+Altura dos olhos, escolhida pelo Facilitador. Valem só com Rastreamento só rotação; com rotação e posição vale a altura real da pessoa. A altura é da pessoa, não do Ambiente.
 _Avoid_: configurações, calibração
 
 **Facilitador**:

@@ -38,14 +38,8 @@
   };
   // altura dos olhos acima do piso (m). Padrao 1,0 m: com 1,6 m era preciso dobrar
   // muito o pescoco para ver o chao (tapetes, fios) no Cardboard.
-  // Ajustavel por URL para testes, ex.: ?altura=1.3 (aceita metros ou centimetros).
   // No App do visitante, app.js troca pelo Ajuste de visualizacao com setEye.
-  function parseAltura(s) {
-    var v = parseFloat(s);
-    if (v > 3) v /= 100;
-    return v >= 0.5 && v <= 2.2 ? v : null;
-  }
-  var EYE = parseAltura(new URLSearchParams(location.search).get('altura')) || 1.0;
+  var EYE = 1.0;
   function setEye(v) { EYE = api.EYE = v; }
   // Foto 360: a esfera fica perto (como as paredes de um comodo pequeno). Com a esfera
   // a 50 m, no modo oculos (estereo) as paredes pareciam estar no infinito e o comodo
@@ -809,7 +803,7 @@
   }
 
   var api = window.PrevEngine = {
-    DATA: DATA, ORIGINALS: ORIGINALS, KINDS: KINDS, EYE: EYE, setEye: setEye, parseAltura: parseAltura, PHOTO_RADIUS: PHOTO_RADIUS, PHOTO_SKY_RADIUS: PHOTO_SKY_RADIUS,
+    DATA: DATA, ORIGINALS: ORIGINALS, KINDS: KINDS, EYE: EYE, setEye: setEye, PHOTO_RADIUS: PHOTO_RADIUS, PHOTO_SKY_RADIUS: PHOTO_SKY_RADIUS,
     floorBelow: floorBelow,
     uid: uid, clone: clone, eachNode: eachNode, findNode: findNode, assignIds: assignIds,
     normInteractive: normInteractive, fromUnity: fromUnity, newRoomEnv: newRoomEnv, newPhotoEnv: newPhotoEnv,
