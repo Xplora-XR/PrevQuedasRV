@@ -16,7 +16,7 @@ sem nuvem.
 
 ## Início rápido
 
-**Versão online:** https://xplora-xr.github.io/PrevQuedasRV/ (app do visitante, publicado pelo GitHub Pages).
+**Versão online:** https://previnequedas.com.br/ (app do visitante, publicado pelo GitHub Pages).
 
 Para rodar localmente (necessário para usar o editor), basta ter Node 18+:
 

@@ -48,7 +48,7 @@ npm run vendor       # recopia OrbitControls/TransformControls para public/vendo
 ### Publicação (GitHub Pages)
 
 O workflow `.github/workflows/pages.yml` publica a pasta `public/` a cada push na `main` que mexa nela.
-O site fica em https://xplora-xr.github.io/PrevQuedasRV/. Como o Pages é estático, só o **app** funciona
+O site fica em https://previnequedas.com.br/ (domínio próprio, configurado em "Custom domain" no Pages). Como o Pages é estático, só o **app** funciona
 lá. O **editor** precisa do `tools/server.js` e roda localmente. Para publicar ambientes novos, crie-os no editor
 local, marque como publicados e faça commit/push da pasta `public/ambientes/`.
 
@@ -61,7 +61,7 @@ app e as Cenas originais para uso offline. Os ambientes e o editor não passam p
 A lista de arquivos do pré-cache e a versão do `sw.js` são geradas por `npm run pwa` (`tools/pwa.js`). O workflow do Pages
 roda esse comando antes de publicar, mas rode também localmente para testar offline depois de mexer no app ou em `assets/`.
 Quando a versão muda, o celular baixa tudo de novo e passa a usar a versão nova na abertura seguinte, sem avisar o usuário.
-Use só caminhos relativos no app: o mesmo código precisa funcionar em `/PrevQuedasRV/` e na raiz de um domínio próprio.
+Use só caminhos relativos no app: ele roda na raiz de `https://previnequedas.com.br/` e localmente, e não deve depender do caminho.
 
 O servidor aceita `--port` e `--host` (padrão `127.0.0.1`). Para abrir pela rede local, use `node tools/server.js --host 0.0.0.0`.
 Nesse caso o giroscópio do celular só funciona em `localhost` ou HTTPS.
