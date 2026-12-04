@@ -16,6 +16,24 @@ _Avoid_: APK, app nativo, atalho
 A ferramenta de PC em que a equipe cria e publica ambientes. Não faz parte do Aplicativo instalado.
 _Avoid_: CMS, painel
 
+## Visualização
+
+**Modo de visualização**:
+Como a pessoa entra no App do visitante: Cardboard, Sem óculos ou Óculos de RV.
+_Avoid_: modo VR, modo estéreo
+
+**Rastreamento**:
+O que o aparelho percebe da cabeça do Visitante: **só rotação** (Cardboard, Sem óculos) ou **rotação e posição** (Óculos de RV).
+_Avoid_: 3DoF/6DoF fora de contexto técnico
+
+**Ajustes de visualização**:
+Altura dos olhos e inclinação de conforto, escolhidas pelo Facilitador. Valem só com Rastreamento só rotação; com rotação e posição vale a altura real da pessoa. A altura é da pessoa, não do Ambiente.
+_Avoid_: configurações, calibração
+
+**Facilitador**:
+Quem acompanha o Visitante durante o uso e define os Ajustes de visualização.
+_Avoid_: operador, admin
+
 ## Conteúdo
 
 **Cena original**:
