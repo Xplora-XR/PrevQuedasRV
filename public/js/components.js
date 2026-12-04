@@ -207,7 +207,7 @@ AFRAME.registerComponent('look-down-menu', {
   schema: { enabled: { default: false }, pitch: { default: -70 } },
   init: function () {
     var b = this.button = document.createElement('a-entity');
-    b.setAttribute('canvas-text', { text: '⌂  Menu', width: 0.36, height: 0.13, size: 0.55, color: '#ffffff', background: '#00868a', radius: 0.5 });
+    b.setAttribute('canvas-text', { text: '☰  Menu', width: 0.36, height: 0.13, size: 0.55, color: '#ffffff', background: '#00868a', radius: 0.5 });
     b.object3D.visible = false;
     this.el.appendChild(b);
     var self = this;

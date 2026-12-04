@@ -420,16 +420,42 @@
   }
 
   // ------------------------------------------------------------------ entrada
+  var started = false; // o tutorial e os links ?cena/?amb valem so na primeira entrada
   function start() {
     E.setEye(lerAjustes().altura);
     document.getElementById('intro').hidden = true;
     document.getElementById('btn-toggle-stereo').hidden = !xrSupported;
+    document.getElementById('btn-home').hidden = false;
     // gesto do usuario: libera o audio
     narration.src = DATA.ui.menuAudio; narration.muted = true;
     var p = narration.play(); if (p && p.then) p.then(function () { narration.pause(); narration.muted = false; }).catch(function () { narration.muted = false; });
-    if (params.has('amb')) goTo('amb:' + params.get('amb'));
+    if (started) goTo('menu');
+    else if (params.has('amb')) goTo('amb:' + params.get('amb'));
     else goTo(params.has('cena') ? parseInt(params.get('cena'), 10) : 0);
+    started = true;
   }
+
+  // Volta a Tela de entrada (Sem oculos; no VR a pessoa sai pelo X do navegador antes).
+  // Esvazia a cena para a mira nao clicar em nada atras da tela.
+  function goHome() {
+    loadToken++;
+    stopAudio();
+    hidePanel();
+    var v = document.getElementById('tutorial-video');
+    if (v) v.pause();
+    E.clearWorld(world);
+    current = null;
+    recenter.setAttribute('look-down-menu', 'enabled', false);
+    loadingEl.hidden = true;
+    abrirAjustes(false);
+    document.getElementById('intro').hidden = false;
+    document.getElementById('btn-home').hidden = true;
+    document.getElementById('btn-toggle-stereo').hidden = true;
+  }
+  document.getElementById('btn-home').addEventListener('click', function (e) {
+    e.stopPropagation();
+    goHome();
+  });
 
   // ------------------------------------------------------------------ WebXR (Meta Quest e outros oculos)
   // O rastreamento da sessao decide (pose.emulatedPosition), nao o botao escolhido:
@@ -477,12 +503,15 @@
     if (!sceneEl.is('vr-mode')) return;
     xrTrack = null;
     document.getElementById('btn-toggle-stereo').hidden = true;
+    document.getElementById('btn-home').hidden = true;
   });
   sceneEl.addEventListener('exit-vr', function () {
     xrTrack = null;
     recenter.object3D.position.set(0, 0, 0);
     recenter.object3D.rotation.set(0, recenterYaw, 0);
-    document.getElementById('btn-toggle-stereo').hidden = document.getElementById('intro').hidden === false;
+    var naEntrada = document.getElementById('intro').hidden === false;
+    document.getElementById('btn-toggle-stereo').hidden = naEntrada || !xrSupported;
+    document.getElementById('btn-home').hidden = naEntrada;
   });
   // O modo oculos e so o VR nativo (WebXR immersive-vr): sem ele, os botoes de oculos ficam escondidos.
   var xrSupported = false;

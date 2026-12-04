@@ -30,6 +30,14 @@ _Avoid_: 3DoF/6DoF fora de contexto técnico
 Altura dos olhos, escolhida pelo Facilitador. Valem só com Rastreamento só rotação; com rotação e posição vale a altura real da pessoa. A altura é da pessoa, não do Ambiente.
 _Avoid_: configurações, calibração
 
+**Tela de entrada**:
+A primeira tela do App do visitante, fora da cena 3D: onde se escolhe o Modo de visualização e se abrem os Ajustes de visualização. O botão ⌂ (Sem óculos) volta para ela.
+_Avoid_: home, menu inicial
+
+**Menu**:
+A tela dentro da cena em que o Visitante escolhe o cômodo (Cenas originais e Ambientes publicados). O botão "☰ Menu", que aparece olhando para os pés, volta para ela.
+_Avoid_: home, tela inicial
+
 **Facilitador**:
 Quem acompanha o Visitante durante o uso e define os Ajustes de visualização.
 _Avoid_: operador, admin
