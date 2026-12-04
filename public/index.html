@@ -10,7 +10,6 @@
   <link rel="stylesheet" href="css/app.css">
   <script src="vendor/aframe.min.js"></script>
   <script src="data/scenes.js"></script>
-  <script src="js/stereo.js"></script>
   <script src="js/components.js"></script>
   <script src="js/engine.js"></script>
 </head>
@@ -23,13 +22,13 @@
       <h1>Prev'quedasRV</h1>
       <p>Realidade virtual para prevenção de quedas em casa</p>
       <button id="btn-xr" class="primary" hidden>Entrar em VR (Meta Quest)</button>
-      <button id="btn-cardboard" class="primary">Usar com óculos (Cardboard)</button>
+      <button id="btn-cardboard" class="primary" hidden>Usar com óculos (Cardboard)</button>
       <button id="btn-magic" class="secondary">Ver sem óculos</button>
       <button id="btn-install" class="secondary" hidden>Instalar app</button>
       <p id="install-hint" class="hint" hidden>Para instalar: abra no Chrome → ⋮ → Instalar app</p>
       <p class="hint">Olhe para um objeto por 1 segundo, ou toque na tela, para selecionar.</p>
     </div>
-    <!-- Ajustes de visualizacao (Facilitador): so valem com rastreamento so rotacao -->
+    <!-- Ajuste de visualizacao (Facilitador): so vale com rastreamento so rotacao -->
     <div id="ajustes" class="intro-card" hidden>
       <h1>Ajustes</h1>
       <p>Para usar sentado com o Cardboard ou sem óculos.</p>
@@ -41,23 +40,14 @@
           <button type="button" data-passo="1" aria-label="Aumentar altura">+</button>
         </div>
       </div>
-      <div class="ajuste" data-campo="inclinacao">
-        <span id="lbl-inclinacao">Inclinação da vista para baixo (só Cardboard)</span>
-        <div class="stepper" role="group" aria-labelledby="lbl-inclinacao">
-          <button type="button" data-passo="-1" aria-label="Diminuir inclinação">−</button>
-          <output aria-live="polite"></output>
-          <button type="button" data-passo="1" aria-label="Aumentar inclinação">+</button>
-        </div>
-      </div>
-      <p class="hint">No óculos de RV a altura é a real da pessoa; estes ajustes não se aplicam.</p>
+      <p class="hint">No óculos de RV (Meta Quest) a altura é a real da pessoa; este ajuste não se aplica.</p>
       <button id="btn-ajustes-padrao" type="button" class="secondary">Restaurar padrão</button>
       <button id="btn-ajustes-voltar" type="button" class="primary">Voltar</button>
     </div>
   </div>
 
   <div id="loading" class="loading" hidden>Carregando…</div>
-  <button id="btn-toggle-stereo" class="corner" hidden aria-label="Alternar modo óculos">👓</button>
-  <div id="cardboard-divider" hidden></div>
+  <button id="btn-toggle-stereo" class="corner" hidden aria-label="Entrar no modo óculos">👓</button>
 
   <a-scene
     vr-mode-ui="enabled: false"
@@ -65,7 +55,6 @@
     renderer="colorManagement: true; antialias: true; maxCanvasWidth: 2560; maxCanvasHeight: 1440"
     loading-screen="enabled: false"
     background="color: #9fb6bf"
-    stereo-mode
     >
     <a-entity id="world"></a-entity>
 

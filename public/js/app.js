@@ -5,7 +5,6 @@
  * Parametros de URL:
  *   ?cena=3            abre direto numa cena original (0..5)
  *   ?amb=<id>          abre direto um ambiente criado no editor
- *   ?modo=cardboard    pula a tela de entrada (usado pelo app React Native)
  *   ?modo=magic
  */
 (function () {
@@ -26,22 +25,10 @@
   var envList = []; // ambientes publicados (ambientes/index.json)
   var semRede = false; // a ultima lista veio do cache, nao da rede
 
-  // ------------------------------------------------------------------ perfis e ajustes
-  // O que muda por Modo de visualizacao. A altura dos olhos (E.EYE) vale para todos: com
-  // rastreamento de rotacao e posicao ela se cancela e vale a altura real da pessoa (ver placeXr).
-  var PERFIS = {
-    'cardboard':       { inclinar: true,  mira: 1.5, painel: 1.6, painelLargura: 1.0 },
-    'sem-oculos':      { inclinar: false, mira: 1.2, painel: 1.3, painelLargura: 0.85 },
-    'cardboard-webxr': { inclinar: true,  mira: 1.2, painel: 1.3, painelLargura: 0.85 }, // WebXR so rotacao (celular)
-    'oculos-rv':       { inclinar: false, mira: 1.2, painel: 1.3, painelLargura: 0.85 }  // WebXR rotacao e posicao (Quest)
-  };
-  function perfil() {
-    if (sceneEl.is('vr-mode')) return PERFIS[xrTrack === 'rot' ? 'cardboard-webxr' : 'oculos-rv'];
-    return PERFIS[sceneEl.systems['stereo-mode'].data.enabled ? 'cardboard' : 'sem-oculos'];
-  }
-
-  // Ajustes de visualizacao do Facilitador, salvos no aparelho. ?altura= e ?inclinar= da URL valem por cima.
-  var AJUSTES = { altura: { min: 0.8, max: 1.6, passo: 0.05, padrao: 1.0 }, inclinacao: { min: 0, max: 30, passo: 5, padrao: 15 } };
+  // ------------------------------------------------------------------ ajustes
+  // Ajuste de visualizacao do Facilitador, salvo no aparelho. A altura dos olhos (E.EYE) vale para
+  // todos os modos: com rastreamento de rotacao e posicao ela se cancela e vale a altura real da pessoa (ver placeXr).
+  var AJUSTES = { altura: { min: 0.8, max: 1.6, passo: 0.05, padrao: 1.0 } };
   function ajustar(campo, v) {
     var a = AJUSTES[campo];
     v = Math.round(+v / a.passo) * a.passo;
@@ -50,11 +37,10 @@
   function lerAjustes() {
     var o = {};
     try { o = JSON.parse(localStorage.getItem('prevquedas.ajustes')) || {}; } catch (e) {}
-    return { altura: ajustar('altura', o.altura), inclinacao: ajustar('inclinacao', o.inclinacao) };
+    return { altura: ajustar('altura', o.altura) };
   }
   function salvarAjustes(a) { try { localStorage.setItem('prevquedas.ajustes', JSON.stringify(a)); } catch (e) {} }
-  console.assert(ajustar('altura', 1.23) === 1.25 && ajustar('altura', 9) === 1.6 && ajustar('inclinacao', 'x') === 15, 'ajustar');
-  var tilt = 15; // inclinacao de conforto em graus, definida em start()
+  console.assert(ajustar('altura', 1.23) === 1.25 && ajustar('altura', 9) === 1.6 && ajustar('altura', 'x') === 1, 'ajustar');
 
   // ------------------------------------------------------------------ audio
   // Um unico elemento para as narracoes: tocar uma nova interrompe a anterior.
@@ -79,12 +65,11 @@
     var cam = sceneEl.camera;
     var pos = new THREE.Vector3(), dir = new THREE.Vector3();
     cam.getWorldPosition(pos); cam.getWorldDirection(dir);
-    var pf = perfil();
-    var p = pos.clone().add(dir.clone().multiplyScalar(pf.painel));
+    var p = pos.clone().add(dir.clone().multiplyScalar(1.3));
     p.y -= 0.12;
     panel = document.createElement('a-entity');
     var k = E.KINDS[kind] || { color: '#00868a' };
-    panel.setAttribute('text-panel', { title: title || '', text: text || '', accent: k.color, width: pf.painelLargura });
+    panel.setAttribute('text-panel', { title: title || '', text: text || '', accent: k.color, width: 0.85 });
     panel.setAttribute('position', p.toArray().join(' '));
     panel.setAttribute('look-at-camera', 'yOnly: false'); // de frente mesmo olhando para o chao
     panel.userData = { dir: dir.clone(), born: performance.now() };
@@ -435,40 +420,13 @@
   }
 
   // ------------------------------------------------------------------ entrada
-  // Inclinacao de conforto (perfis com inclinar): a vista fica alguns graus mais para baixo
-  // que a cabeca, para ver o chao (tapetes, fios) sem dobrar tanto o pescoco.
-  // A mira e o raio acompanham, pois e a propria camera.
-  function setStereo(on) {
-    sceneEl.systems['stereo-mode'].setEnabled(on);
-    var pf = perfil();
-    var lc = cameraEl.components['look-controls'];
-    // no WebXR a camera vem do oculos: a inclinacao e aplicada no #recenter (placeXr)
-    if (lc) lc.pitchObject.rotation.x = pf.inclinar && !sceneEl.is('vr-mode') ? THREE.MathUtils.degToRad(-tilt) : 0;
-    document.getElementById('cardboard-divider').hidden = !on;
-    var cur = document.getElementById('cursor');
-    // a mira fica a uma distancia confortavel; o raio sempre sai da camera
-    cur.setAttribute('position', '0 0 ' + (-pf.mira));
-    cur.setAttribute('raycaster', 'origin', '0 0 ' + pf.mira);
-  }
-
-  function start(mode) {
-    var a = lerAjustes();
-    E.setEye(E.parseAltura(params.get('altura')) || a.altura);
-    tilt = params.has('inclinar') ? (parseFloat(params.get('inclinar')) || 0) : a.inclinacao;
+  function start() {
+    E.setEye(lerAjustes().altura);
     document.getElementById('intro').hidden = true;
-    document.getElementById('btn-toggle-stereo').hidden = false;
-    // gesto do usuario: libera audio, tela cheia e orientacao paisagem
+    document.getElementById('btn-toggle-stereo').hidden = !xrSupported;
+    // gesto do usuario: libera o audio
     narration.src = DATA.ui.menuAudio; narration.muted = true;
     var p = narration.play(); if (p && p.then) p.then(function () { narration.pause(); narration.muted = false; }).catch(function () { narration.muted = false; });
-    if (mode === 'cardboard') {
-      var de = document.documentElement;
-      if (de.requestFullscreen && !window.ReactNativeWebView) {
-        de.requestFullscreen().then(function () {
-          if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {});
-        }).catch(function () {});
-      }
-    }
-    setStereo(mode === 'cardboard');
     if (params.has('amb')) goTo('amb:' + params.get('amb'));
     else goTo(params.has('cena') ? parseInt(params.get('cena'), 10) : 0);
   }
@@ -481,7 +439,7 @@
   //    foto 360 e telas descem a altura da cabeca (os olhos ficam no centro da foto / das telas).
   //    Com referencia "local" (sem piso) a cabeca ja comeca perto de y = 0.
   //  - so rotacao (Cardboard no celular): a altura informada e um piso simulado; a cada quadro o
-  //    #recenter poe os olhos no rig (E.EYE, o Ajuste de visualizacao) e aplica a inclinacao.
+  //    #recenter poe os olhos no rig (E.EYE, o Ajuste de visualizacao).
   var xrTrack = null;     // 'rot': so rotacao, 'pos': rotacao e posicao, null: fora do VR ou aguardando
   var xrFloor = false;    // com 'pos': true para local-floor, false para local
   var anchorHead = true;  // true: conteudo na altura da cabeca (foto 360, telas)
@@ -490,15 +448,11 @@
     if (y === undefined) y = cameraEl.object3D.position.y; // altura da cabeca informada pelo oculos
     recenter.object3D.position.y = anchorHead ? -y : (xrFloor ? -E.EYE : 0);
   }
-  var xq = new THREE.Quaternion(), xpq = new THREE.Quaternion(), xe = new THREE.Euler(), XAXIS = new THREE.Vector3(1, 0, 0), YAXIS = new THREE.Vector3(0, 1, 0);
-  function poseQuat(t) { var q = t.orientation; return xpq.set(q.x, q.y, q.z, q.w); } // reaproveitado a cada quadro
+  var xpq = new THREE.Quaternion();
+  function poseQuat(t) { var q = t.orientation; return xpq.set(q.x, q.y, q.z, q.w); }
   function placeXr(t) {
     var o = recenter.object3D, h = t.position;
-    // inclina em torno do eixo lateral da cabeca: Ry(recentro + giro) * Rx(-tilt) * Ry(-giro) * cabeca
-    var yaw = xe.setFromQuaternion(poseQuat(t), 'YXZ').y;
-    o.quaternion.setFromAxisAngle(YAXIS, recenterYaw + yaw)
-      .multiply(xq.setFromAxisAngle(XAXIS, -THREE.MathUtils.degToRad(tilt)))
-      .multiply(xq.setFromAxisAngle(YAXIS, -yaw));
+    o.rotation.set(0, recenterYaw, 0);
     // os olhos ficam na origem do rig (E.EYE acima do piso), como fora do VR
     o.position.set(h.x, h.y, h.z).applyQuaternion(o.quaternion).negate();
   }
@@ -512,7 +466,6 @@
         // shortcut: decide pela primeira pose; se o Quest perder o rastreamento nesse instante, vira 'rot'. Se acontecer, esperar algumas poses.
         xrTrack = pose.emulatedPosition ? 'rot' : 'pos';
         xrFloor = pose.transform.position.y > 0.5;
-        setStereo(false); // aplica a mira do perfil
         recenterView(poseQuat(pose.transform));
         applyXrHeight(pose.transform.position.y);
       }
@@ -523,7 +476,6 @@
   sceneEl.addEventListener('enter-vr', function () {
     if (!sceneEl.is('vr-mode')) return;
     xrTrack = null;
-    setStereo(false);
     document.getElementById('btn-toggle-stereo').hidden = true;
   });
   sceneEl.addEventListener('exit-vr', function () {
@@ -532,32 +484,25 @@
     recenter.object3D.rotation.set(0, recenterYaw, 0);
     document.getElementById('btn-toggle-stereo').hidden = document.getElementById('intro').hidden === false;
   });
-  var xrSupported = false; // aparelho com WebXR immersive-vr: o modo oculos usa a tela dividida nativa do A-Frame
+  // O modo oculos e so o VR nativo (WebXR immersive-vr): sem ele, os botoes de oculos ficam escondidos.
+  var xrSupported = false;
   if (navigator.xr && navigator.xr.isSessionSupported) {
     navigator.xr.isSessionSupported('immersive-vr').then(function (ok) {
       xrSupported = ok;
-      if (ok) document.getElementById('btn-xr').hidden = false;
+      document.getElementById('btn-xr').hidden = document.getElementById('btn-cardboard').hidden = !ok;
     }).catch(function () {});
   }
-  // Modo oculos nativo; se a entrada falhar, liga o Cardboard proprio (reserva).
   // Precisa ser chamado direto no gesto do usuario.
   function enterNativeVR() {
     var p;
     try { p = sceneEl.enterVR(); } catch (e) { p = Promise.reject(e); }
-    if (p && p.catch) p.catch(function (e) { console.warn('nao foi possivel entrar em VR', e); setStereo(true); });
+    if (p && p.catch) p.catch(function (e) { console.warn('nao foi possivel entrar em VR', e); });
   }
 
-  document.getElementById('btn-xr').addEventListener('click', function () {
-    var p = sceneEl.enterVR(); // precisa ser chamado direto no gesto do usuario
-    if (p && p.catch) p.catch(function (e) { console.warn('nao foi possivel entrar em VR', e); });
-    start('xr');
-  });
-  document.getElementById('btn-cardboard').addEventListener('click', function () {
-    if (!xrSupported) { start('cardboard'); return; }
-    enterNativeVR();
-    start('xr'); // sem tela cheia nem trava de paisagem, como o "Entrar em VR"
-  });
-  document.getElementById('btn-magic').addEventListener('click', function () { start('magic'); });
+  function startVR() { enterNativeVR(); start(); }
+  document.getElementById('btn-xr').addEventListener('click', startVR);
+  document.getElementById('btn-cardboard').addEventListener('click', startVR);
+  document.getElementById('btn-magic').addEventListener('click', start);
 
   // ------------------------------------------------------------------ tela de Ajustes (so na tela inicial)
   var ajustesEl = document.getElementById('ajustes');
@@ -565,7 +510,7 @@
   function mostrarAjustes() {
     ajustesEl.querySelectorAll('.ajuste').forEach(function (div) {
       var campo = div.dataset.campo, a = AJUSTES[campo], v = ajustes[campo];
-      div.querySelector('output').textContent = campo === 'altura' ? v.toFixed(2).replace('.', ',') + ' m' : v + '°';
+      div.querySelector('output').textContent = v.toFixed(2).replace('.', ',') + ' m';
       div.querySelector('[data-passo="-1"]').disabled = v <= a.min;
       div.querySelector('[data-passo="1"]').disabled = v >= a.max;
     });
@@ -586,7 +531,7 @@
   document.getElementById('btn-ajustes').addEventListener('click', function () { abrirAjustes(true); });
   document.getElementById('btn-ajustes-voltar').addEventListener('click', function () { abrirAjustes(false); });
   document.getElementById('btn-ajustes-padrao').addEventListener('click', function () {
-    ajustes = { altura: AJUSTES.altura.padrao, inclinacao: AJUSTES.inclinacao.padrao };
+    ajustes = { altura: AJUSTES.altura.padrao };
     salvarAjustes(ajustes);
     mostrarAjustes();
   });
@@ -628,9 +573,7 @@
   }
   document.getElementById('btn-toggle-stereo').addEventListener('click', function (e) {
     e.stopPropagation();
-    if (sceneEl.systems['stereo-mode'].data.enabled) setStereo(false);
-    else if (xrSupported) enterNativeVR();
-    else setStereo(true);
+    enterNativeVR();
   });
 
   // API para o app nativo (React Native) e para testes
@@ -640,15 +583,14 @@
     lc.pitchObject.rotation.x = THREE.MathUtils.degToRad(pitchDeg || 0);
   }
   window.PrevQuedas = {
-    goTo: goTo, setStereo: setStereo, recenter: recenterView, look: look,
+    goTo: goTo, recenter: recenterView, look: look,
     current: function () { return current; },
     nowPlaying: function () { return narration.paused ? null : narration.src; },
     panel: function () { return panel ? panel.getAttribute('text-panel') : null; }
   };
 
   function boot() {
-    var modo = params.get('modo');
-    if (modo === 'cardboard' || modo === 'magic') start(modo);
+    if (params.get('modo') === 'magic') start();
   }
   if (sceneEl.hasLoaded) boot(); else sceneEl.addEventListener('loaded', boot);
 })();

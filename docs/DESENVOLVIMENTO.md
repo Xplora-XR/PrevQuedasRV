@@ -96,8 +96,7 @@ URLs úteis:
    │  ├─ engine.js              motor compartilhado (monta qualquer ambiente)  -> window.PrevEngine
    │  ├─ app.js                 app do visitante                                -> window.PrevQuedas
    │  ├─ editor.js              editor (módulo ES)                              -> window.PrevEditor
-   │  ├─ components.js          componentes A-Frame
-   │  └─ stereo.js              modo Cardboard (system "stereo-mode")
+   │  └─ components.js          componentes A-Frame
    ├─ data/scenes.js            GERADO: cenas originais, materiais, UI  -> window.PREV_DATA
    ├─ assets/                   GERADO: models/*.glb, audio/*.mp3, textures/*.png, ui/*.png, video/*.mp4
    ├─ vendor/                   GERADO: aframe.min.js, three-addons/
@@ -358,7 +357,7 @@ Casco do cômodo gerado (`buildRoomShell`):
 
 ---
 
-## 9. Componentes A-Frame (`components.js`, `stereo.js`)
+## 9. Componentes A-Frame (`components.js`)
 
 | Componente | Função |
 |---|---|
@@ -368,7 +367,6 @@ Casco do cômodo gerado (`buildRoomShell`):
 | `interactive` | Destaque ao olhar: troca o material do alvo ou aumenta o marcador. |
 | `look-at-camera` | Vira a entidade para a câmera. `yOnly: true` gira só no eixo vertical; `false` é um billboard completo, usado pela placa e pelas legendas. |
 | `look-down-menu` | Botão "⌂ Menu" perto dos pés, quando o *pitch* passa de −70°. Emite `menu-requested`. **O limite é de propósito:** objetos no chão ficam entre −40° e −65°, e um limite menor faria a mira selecionar "Menu" ao olhar um tapete. |
-| `stereo-mode` (system) | Cardboard próprio, reserva para aparelhos sem WebXR (Chrome do Android comum, WebView do app React Native; o A-Frame 1.7 não traz mais o polyfill de Cardboard). Intercepta `renderer.render` e desenha olho esquerdo e direito com `THREE.StereoCamera`, com cada imagem centrada na lente e distorção "barril" que compensa a lente. Com WebXR (`isSessionSupported('immersive-vr')`), o 👓 e o "Usar com óculos" usam o modo VR nativo do A-Frame (`enterVR()`); se a entrada falhar, ligam este modo. `?modo=cardboard` sempre usa este modo, porque abre sem clique. |
 
 O app registra ainda `panel-watch`, que fecha a placa quando a pessoa desvia o olhar mais de 40°.
 O editor registra `editor-tick`, que atualiza os contornos dos objetos.
@@ -419,7 +417,6 @@ repositório e continuam disponíveis no commit `2dae21e`. Notas mantidas como r
 | Membro | Função |
 |---|---|
 | `goTo(rota \| número)` | Navega para uma rota (ver §4.1). |
-| `setStereo(bool)` | Liga ou desliga o modo Cardboard próprio (não o VR nativo). |
 | `recenter()` | Recentraliza a vista. |
 | `look(yawGraus, pitchGraus)` | Aponta o olhar, útil em testes. |
 | `current()` | Rota atual. |
@@ -447,13 +444,14 @@ real e conferir áudio, placa e navegação. Para recriar uma bateria de testes,
 - **Novo campo do ambiente:** leia em `build()`/`addLights()` (engine) e edite em `envProps()` (editor). Use `mutate()` para manter o desfazer funcionando.
 - **Empacotar no app React Native CLI:** copie `public/` para `android/app/src/main/assets/www/` e sirva por
   `WebViewAssetLoader` (`https://appassets.androidplatform.net/`), para ter contexto seguro e giroscópio.
-  Abra `index.html?modo=cardboard`. O editor e o `tools/` não precisam ir para o APK.
+  Abra `index.html?modo=magic`. Na WebView não há WebXR, então lá não há modo óculos (ver ADR 0002). O editor e o `tools/` não precisam ir para o APK.
 
 ---
 
 ## 14. Limitações conhecidas
 
 - **Iluminação:** é em tempo real, não reproduz os lightmaps do Unity.
+- **Modo óculos só com WebXR:** aparelhos sem `immersive-vr` (iPhone, alguns Android, WebView) só têm "Ver sem óculos" (ADR 0002).
 - **Modo óculos nativo (WebXR):** os botões HTML (👓 e outros) não aparecem dentro dele; sai-se pelo "voltar" do sistema ou pelo menu do óculos.
 - **Áudio:** tocar um novo interrompe o anterior.
 - **Cômodos gerados:** sempre retangulares, sem vãos de porta ou janela.
