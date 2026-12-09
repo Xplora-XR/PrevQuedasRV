@@ -113,12 +113,37 @@ self.addEventListener('fetch', (e) => {
     return e.respondWith(arquivoDeAmbiente(e, req, rel));
   }
   if (!ARQUIVOS.includes(rel)) return;
+  if (req.method === 'GET' && CODIGO.test(rel)) return e.respondWith(redePrimeiro(e, BASE + rel));
   e.respondWith(caches.match(BASE + rel).then((res) => {
     if (!res) return fetch(req);
     if (req.method === 'HEAD') return new Response(null, { status: res.status, headers: res.headers });
     return comRange(req, res);
   }));
 });
+
+// Codigo do app (html, js, css, json): a rede primeiro, para uma versao publicada valer ja na primeira abertura.
+// Sem resposta em LIMITE_REDE ms (sem internet, Wi-Fi sem internet), abre pelo cache; a resposta que chegar
+// depois ainda atualiza o cache para a proxima abertura. Midias (modelos, audio, video, imagens) seguem cache primeiro:
+// uma midia trocada sem mudar de nome so chega quando o service worker novo terminar de baixar tudo.
+const CODIGO = /\.(html|js|css|json)$/;
+const LIMITE_REDE = 3000;
+// Depois de uma falha, o resto da abertura vai direto ao cache: sem isso cada leva de arquivos
+// (index.html, depois os scripts que ele pede) esperaria o limite de novo.
+let semRedeAte = 0;
+function redePrimeiro(e, url) {
+  const rede = fetch(url, { cache: 'no-cache' }).then(async (res) => {
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    await (await caches.open(CACHE)).put(url, res.clone());
+    semRedeAte = 0;
+    return res;
+  });
+  e.waitUntil(rede.catch(() => {}));
+  const doCache = () => caches.match(url).then((res) => res || rede);
+  if (Date.now() < semRedeAte) return doCache();
+  const semRede = () => { semRedeAte = Date.now() + 30000; return doCache(); };
+  const limite = new Promise((ok) => setTimeout(ok, LIMITE_REDE)).then(semRede);
+  return Promise.race([rede, limite]).catch(semRede);
+}
 
 // ------------------------------------------------------------------ ambientes
 // Um cache so (AMB) para todos os ambientes. Cada arquivo fica em BASE + 'ambientes/<id>/...'.
