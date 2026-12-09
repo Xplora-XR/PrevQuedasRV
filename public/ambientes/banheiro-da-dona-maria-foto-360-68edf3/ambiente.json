@@ -77,10 +77,24 @@
     "audio": "assets/audio/riscos-ban-lixeira.mp3",
     "action": null
    }
+  },
+  {
+   "id": "casinha",
+   "name": "Voltar ao menu (casinha da foto)",
+   "yaw": -50.7,
+   "pitch": -35,
+   "size": 1.6,
+   "interactive": {
+    "kind": "info",
+    "title": "",
+    "text": "",
+    "audio": null,
+    "action": "menu"
+   }
   }
  ],
  "published": true,
  "id": "banheiro-da-dona-maria-foto-360-68edf3",
- "updatedAt": "2026-11-08T21:26:50.457Z",
+ "updatedAt": "2026-12-09T12:00:00.000Z",
  "thumb": "ambientes/banheiro-da-dona-maria-foto-360-68edf3/arquivos/miniatura.jpg"
 }
