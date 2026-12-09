@@ -8,7 +8,7 @@
  * faz o navegador instalar este service worker de novo.
  */
 // pwa:inicio (gerado, nao edite a mao)
-const VERSAO = "28c15f9007fe";
+const VERSAO = "d219f37b0e4a";
 const ARQUIVOS = [
  "assets/audio/escolha-cena.mp3",
  "assets/audio/prev-ban-barras.mp3",
@@ -83,9 +83,13 @@ const ARQUIVOS = [
 
 const CACHE = 'app-' + VERSAO;
 const BASE = self.registration.scope; // funciona em /PrevQuedasRV/ e na raiz de um dominio
+// Em localhost (desenvolvimento) nao guarda nada: o que mudar no disco aparece no primeiro load.
+// Para testar offline, abra por 127.0.0.1 (veja docs/DESENVOLVIMENTO.md).
+const DEV = self.location.hostname === 'localhost';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting(); // atualizacao silenciosa: a versao nova assume sem perguntar ao usuario
+  if (DEV) return;
   e.waitUntil(caches.open(CACHE).then((c) =>
     c.addAll(ARQUIVOS.map((f) => new Request(BASE + f, { cache: 'reload' })))));
 });
@@ -97,6 +101,7 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
+  if (DEV) return;
   const req = e.request;
   // HEAD tambem: o A-Frame faz HEAD para ver o Content-Type antes de carregar imagens do material (src)
   if ((req.method !== 'GET' && req.method !== 'HEAD') || !req.url.startsWith(BASE)) return;
