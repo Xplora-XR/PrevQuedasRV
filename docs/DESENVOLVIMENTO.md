@@ -60,12 +60,16 @@ app e as Cenas originais para uso offline. Os ambientes e o editor não passam p
 
 A lista de arquivos do pré-cache e a versão do `sw.js` são geradas por `npm run pwa` (`tools/pwa.js`). O workflow do Pages
 roda esse comando antes de publicar, mas rode também localmente para testar offline depois de mexer no app ou em `assets/`.
-Quando a versão muda, o celular baixa tudo de novo e passa a usar a versão nova na abertura seguinte, sem avisar o usuário.
+O código do app (`.html`, `.js`, `.css`, `.json`) vem da rede primeiro: com internet, uma versão publicada já vale na primeira
+abertura. Se a rede não responde em 3 s (sem internet, Wi-Fi sem internet), o app abre pelo cache. Mídias (modelos, áudios,
+vídeo, imagens) vêm do cache e só mudam quando o service worker novo termina de baixar tudo, em segundo plano. Por isso, ao
+trocar o conteúdo de uma mídia, troque também o nome do arquivo.
 Use só caminhos relativos no app: ele roda na raiz de `https://previnequedas.com.br/` e localmente, e não deve depender do caminho.
 
 Em `http://localhost:8080` o service worker não guarda nada e deixa tudo ir para a rede: o que você alterar aparece no
 primeiro load (se um service worker antigo já estava instalado, a partir do segundo). Para testar offline, abra por
-`http://127.0.0.1:8080`, que guarda o cache normalmente; rode `npm run pwa` antes, senão ele continua servindo a versão antiga.
+`http://127.0.0.1:8080`, que guarda o cache normalmente; rode `npm run pwa` antes, senão o cache offline fica com a versão
+anterior (e mídias alteradas não aparecem nem online).
 
 O servidor aceita `--port` e `--host` (padrão `127.0.0.1`). Para abrir pela rede local, use `node tools/server.js --host 0.0.0.0`.
 Nesse caso o giroscópio do celular só funciona em `localhost` ou HTTPS.
