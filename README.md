@@ -12,12 +12,22 @@ sem nuvem.
 | Documento | Para quem |
 |---|---|
 | **[Tutorial de uso](docs/TUTORIAL.md)** | Quem vai usar o app ou criar ambientes no editor, sem conhecimento técnico |
-| **[Guia de desenvolvimento](docs/DESENVOLVIMENTO.md)** | Quem vai manter o código: arquitetura, pastas, telas, formato dos dados, salvamento, API |
+| **[Guia de desenvolvimento](docs/DESENVOLVIMENTO.md)** | Quem vai manter o código: como contribuir (branches, PRs, Homologação e Produção), arquitetura, pastas, telas, formato dos dados, salvamento, API |
 
 ## Início rápido
 
-**Versão online:** https://previnequedas.com.br/ (app do visitante, publicado pelo GitHub Pages).
-A homologação (branch `homologacao`) é publicada na Vercel; veja o fluxo em [docs/DESENVOLVIMENTO.md](docs/DESENVOLVIMENTO.md#publicação-homologação-vercel-e-produção-github-pages).
+O App do visitante fica no ar em dois lugares:
+
+| | Produção | Homologação |
+|---|---|---|
+| **Endereço** | https://previnequedas.com.br/ | https://previnequedashomologacao.vercel.app/ |
+| **Branch** | `main` | `homologacao` |
+| **Hospedagem** | GitHub Pages | Vercel |
+| **Para quem** | Visitantes (público) | Equipe e cliente, para aprovar mudanças antes da Produção |
+| **Como saber qual é** | — | Faixa "HOMOLOGAÇÃO" no topo; app instalado se chama "PrevQuedas HML" |
+
+Toda mudança passa primeiro pela Homologação e só depois vai para a Produção. Cada PR também ganha um Preview na Vercel.
+As regras estão em [Como contribuir](docs/DESENVOLVIMENTO.md#como-contribuir-homologação-e-produção).
 
 Para rodar localmente (necessário para usar o editor), basta ter Node 18+:
 

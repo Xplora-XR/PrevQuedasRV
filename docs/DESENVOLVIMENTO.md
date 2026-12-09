@@ -45,28 +45,71 @@ npm install          # só para o comando abaixo (baixa o aframe/three)
 npm run vendor       # recopia OrbitControls/TransformControls para public/vendor/three-addons
 ```
 
-### Publicação: homologação (Vercel) e produção (GitHub Pages)
+### Como contribuir: Homologação e Produção
 
-Fluxo de branches (veja a [ADR 0004](adr/0004-homologacao-na-vercel.md)):
+O App do visitante fica no ar em dois lugares (veja a [ADR 0004](adr/0004-homologacao-na-vercel.md)):
+
+| | Produção | Homologação | Preview |
+|---|---|---|---|
+| **Endereço** | https://previnequedas.com.br/ | https://previnequedashomologacao.vercel.app/ | Link que a Vercel comenta no PR |
+| **Branch** | `main` | `homologacao` (branch padrão do repo) | A do PR (`feat/*`, `fix/*`, `docs/*`) |
+| **Hospedagem** | GitHub Pages (`.github/workflows/pages.yml`) | Vercel (`vercel.json`) | Vercel |
+| **Serve para** | Visitantes | Equipe e cliente aprovarem antes da Produção | Equipe testar um PR antes do merge |
+
+Toda mudança segue o mesmo caminho, sem exceção (hotfix e Ambientes publicados também):
 
 ```
-feat/*  ──PR (squash)──►  homologacao  ──PR (merge commit)──►  main
-           preview na Vercel     URL fixa na Vercel           previnequedas.com.br
+feat/*  ──PR, squash──►  homologacao  ──PR, merge commit──►  main
+         (Preview)        (Homologação)                     (Produção)
 ```
 
-- **PRs de `feat/*` miram a `homologacao`** (a branch padrão do repo). Cada PR ganha uma URL de preview na Vercel para o time
-  testar no celular e nos óculos antes do merge.
-- **Homologação**: cada push na `homologacao` publica na URL fixa `*.vercel.app` do projeto. É ali que o cliente e os
-  profissionais de saúde aprovam funcionalidades e ambientes. A Vercel roda `tools/homolog.js` (faixa "HOMOLOGAÇÃO", manifest
-  "PrevQuedas HML" com outra cor) e depois `tools/pwa.js`; o `vercel.json` manda `noindex` e não publica a `main`.
-- **Produção**: o PR `homologacao → main` usa sempre **merge commit**, nunca squash (com squash as duas branches divergem e
-  todo PR seguinte mostra conflitos). Anote na descrição quem aprovou. O workflow `origem-main.yml` barra PR para a `main`
-  vindo de qualquer outra branch. Hotfix também passa pela `homologacao`.
+**1. Crie a branch a partir da `homologacao`**
+
+```bash
+git switch homologacao && git pull
+git switch -c feat/<assunto>      # fix/<assunto> para correção, docs/<assunto> só para documentação
+```
+
+Os commits seguem o padrão `feat: …`, `fix: …`, `docs: …`, `ci: …`.
+
+**2. Abra o PR para a `homologacao`**
+
+Como ela é a branch padrão, o PR já abre mirando nela. A descrição segue o modelo do repo (proposta, `Closes #n`, impactos,
+evidências e risco). O merge é **squash**.
+
+**3. Teste no Preview**
+
+A Vercel comenta no PR o link do Preview. Abra no celular e nos óculos. O Preview mostra a faixa "HOMOLOGAÇÃO", como a
+Homologação. Não é preciso login na Vercel.
+
+**4. Valide na Homologação**
+
+Depois do merge, a Vercel publica a `homologacao` em poucos minutos. É ali que o cliente e os profissionais de saúde aprovam
+funcionalidades e Ambientes. A Homologação é diferente da Produção de propósito: faixa "HOMOLOGAÇÃO", título `[HML]`, o
+Aplicativo instalado se chama "PrevQuedas HML" e tem outra cor, e os buscadores não indexam o site (`noindex`). Quem faz
+isso é o `tools/homolog.js`, que só roda no build da Vercel. Não rode ele localmente: ele recusa e sairia sujando arquivos.
+
+**5. Leve para a Produção**
+
+Abra um PR **de `homologacao` para `main`**. Na descrição, liste os PRs incluídos e anote quem aprovou na Homologação.
+O merge é **"Create a merge commit"**, o único botão que a `main` oferece. Depois do merge, o `pages.yml` publica em
+https://previnequedas.com.br/.
+
+**O que a `main` bloqueia** (ruleset `main-producao` + workflow `origem-main.yml`)
+
+- Push direto e force push na `main`: só entra por PR.
+- PR para a `main` vindo de outra branch que não a `homologacao`: o check `origem` falha e o merge fica travado.
+- Squash e rebase no PR para a `main`. Com squash, a `main` ganharia commits que a `homologacao` não tem, e todo PR seguinte
+  mostraria conflitos e commits repetidos.
+
+Não é preciso trazer a `main` de volta para a `homologacao` depois do merge: o merge commit não muda arquivos.
+
+### Publicação no GitHub Pages
 
 O workflow `.github/workflows/pages.yml` publica a pasta `public/` a cada push na `main` que mexa nela.
 O site fica em https://previnequedas.com.br/ (domínio próprio, configurado em "Custom domain" no Pages). Como o Pages é estático, só o **app** funciona
 lá. O **editor** precisa do `tools/server.js` e roda localmente. Para publicar ambientes novos, crie-os no editor
-local, marque como publicados e faça commit da pasta `public/ambientes/` num PR para a `homologacao`, como qualquer mudança.
+local, marque como publicados e faça commit da pasta `public/ambientes/` seguindo o caminho acima, como qualquer mudança.
 
 ### Aplicativo instalado (PWA)
 
