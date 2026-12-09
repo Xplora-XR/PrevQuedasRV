@@ -63,6 +63,10 @@ roda esse comando antes de publicar, mas rode também localmente para testar off
 Quando a versão muda, o celular baixa tudo de novo e passa a usar a versão nova na abertura seguinte, sem avisar o usuário.
 Use só caminhos relativos no app: ele roda na raiz de `https://previnequedas.com.br/` e localmente, e não deve depender do caminho.
 
+Em `http://localhost:8080` o service worker não guarda nada e deixa tudo ir para a rede: o que você alterar aparece no
+primeiro load (se um service worker antigo já estava instalado, a partir do segundo). Para testar offline, abra por
+`http://127.0.0.1:8080`, que guarda o cache normalmente; rode `npm run pwa` antes, senão ele continua servindo a versão antiga.
+
 O servidor aceita `--port` e `--host` (padrão `127.0.0.1`). Para abrir pela rede local, use `node tools/server.js --host 0.0.0.0`.
 Nesse caso o giroscópio do celular só funciona em `localhost` ou HTTPS.
 
