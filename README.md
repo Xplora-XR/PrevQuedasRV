@@ -17,6 +17,7 @@ sem nuvem.
 ## Início rápido
 
 **Versão online:** https://previnequedas.com.br/ (app do visitante, publicado pelo GitHub Pages).
+A homologação (branch `homologacao`) é publicada na Vercel; veja o fluxo em [docs/DESENVOLVIMENTO.md](docs/DESENVOLVIMENTO.md#publicação-homologação-vercel-e-produção-github-pages).
 
 Para rodar localmente (necessário para usar o editor), basta ter Node 18+:
 

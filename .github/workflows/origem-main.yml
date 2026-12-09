@@ -1,0 +1,20 @@
+name: Origem do PR para a main
+
+# A main (producao) so recebe o que passou pela homologacao (issue #25).
+on:
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  origem:
+    runs-on: ubuntu-latest
+    steps:
+      - name: PR para a main precisa vir da homologacao
+        if: github.head_ref != 'homologacao' || github.event.pull_request.head.repo.full_name != github.repository
+        env:
+          ORIGEM: ${{ github.event.pull_request.head.label }}  # via env: nome de branch nao vira codigo no shell
+        run: |
+          echo "::error::PRs para a main devem vir da branch homologacao deste repo (veio de $ORIGEM). Abra o PR para a homologacao."
+          exit 1
