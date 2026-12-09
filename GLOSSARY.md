@@ -55,3 +55,17 @@ _Avoid_: cena (reservado para Cena original), mapa
 **Ambiente publicado**:
 Um Ambiente que o Editor liberou para aparecer no App do visitante. Os não publicados existem apenas para a equipe.
 _Avoid_: ambiente ativo, ambiente visível
+
+## Entrega
+
+**Produção**:
+O App do visitante em https://previnequedas.com.br/, publicado pelo GitHub Pages a partir da branch `main`. É o que os Visitantes usam.
+_Avoid_: ambiente de produção, prod (Ambiente é o do Editor)
+
+**Homologação**:
+A cópia do App do visitante na Vercel, publicada a partir da branch `homologacao`, onde a equipe e o cliente aprovam mudanças antes da Produção. Mostra a faixa "HOMOLOGAÇÃO".
+_Avoid_: ambiente de homologação, staging, HML (só no nome do Aplicativo instalado)
+
+**Preview**:
+A cópia temporária na Vercel que cada PR para a `homologacao` ganha, para a equipe testar antes do merge.
+_Avoid_: homologação (a Homologação é só a da branch `homologacao`)
