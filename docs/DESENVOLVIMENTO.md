@@ -45,12 +45,28 @@ npm install          # só para o comando abaixo (baixa o aframe/three)
 npm run vendor       # recopia OrbitControls/TransformControls para public/vendor/three-addons
 ```
 
-### Publicação (GitHub Pages)
+### Publicação: homologação (Vercel) e produção (GitHub Pages)
+
+Fluxo de branches (veja a [ADR 0004](adr/0004-homologacao-na-vercel.md)):
+
+```
+feat/*  ──PR (squash)──►  homologacao  ──PR (merge commit)──►  main
+           preview na Vercel     URL fixa na Vercel           previnequedas.com.br
+```
+
+- **PRs de `feat/*` miram a `homologacao`** (a branch padrão do repo). Cada PR ganha uma URL de preview na Vercel para o time
+  testar no celular e nos óculos antes do merge.
+- **Homologação**: cada push na `homologacao` publica na URL fixa `*.vercel.app` do projeto. É ali que o cliente e os
+  profissionais de saúde aprovam funcionalidades e ambientes. A Vercel roda `tools/homolog.js` (faixa "HOMOLOGAÇÃO", manifest
+  "PrevQuedas HML" com outra cor) e depois `tools/pwa.js`; o `vercel.json` manda `noindex` e não publica a `main`.
+- **Produção**: o PR `homologacao → main` usa sempre **merge commit**, nunca squash (com squash as duas branches divergem e
+  todo PR seguinte mostra conflitos). Anote na descrição quem aprovou. O workflow `origem-main.yml` barra PR para a `main`
+  vindo de qualquer outra branch. Hotfix também passa pela `homologacao`.
 
 O workflow `.github/workflows/pages.yml` publica a pasta `public/` a cada push na `main` que mexa nela.
 O site fica em https://previnequedas.com.br/ (domínio próprio, configurado em "Custom domain" no Pages). Como o Pages é estático, só o **app** funciona
 lá. O **editor** precisa do `tools/server.js` e roda localmente. Para publicar ambientes novos, crie-os no editor
-local, marque como publicados e faça commit/push da pasta `public/ambientes/`.
+local, marque como publicados e faça commit da pasta `public/ambientes/` num PR para a `homologacao`, como qualquer mudança.
 
 ### Aplicativo instalado (PWA)
 
