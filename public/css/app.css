@@ -1,136 +1,411 @@
+/* ===== Identidade visual (Figma, docs/identidade/). Proporção por tela: 60 · 25 · 10 · 5 ===== */
+@font-face {
+  font-family: "Funnel Display";
+  font-weight: 300 800;
+  font-display: swap;
+  src: url("../assets/fontes/funnel-display-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Funnel Display";
+  font-weight: 300 800;
+  font-display: swap;
+  src: url("../assets/fontes/funnel-display-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../assets/fontes/plus-jakarta-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../assets/fontes/plus-jakarta-sans-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  --cor-floral-white: #fffaf3; /* 60% fundos, respiro */
+  --cor-dusk-blue: #3d4973; /* 25% texto, títulos, ícones, botão principal (8,4:1) */
+  --cor-neon-ice: #47e2e4; /* 10% foco, seleção, progresso; nunca texto em fundo claro */
+  --cor-amber: #eca400; /*  5% destaques; texto Dusk Blue só grande/negrito */
+  --cor-texto-2: #484848; /* texto de apoio (8,8:1) */
+
+  --fundo: var(--cor-floral-white);
+  --texto: var(--cor-dusk-blue);
+  --texto-apoio: var(--cor-texto-2);
+  --acao: var(--cor-dusk-blue);
+  --acao-texto: var(--cor-floral-white);
+  --interacao: var(--cor-neon-ice);
+  --borda-cor: rgb(61 73 115 / 0.15);
+
+  --fonte-titulo: "Funnel Display", system-ui, sans-serif;
+  --fonte-texto: "Plus Jakarta Sans", system-ui, sans-serif;
+
+  --raio: 16px;
+  --ease-saida: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-desenho: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
 html,
 body {
   margin: 0;
   height: 100%;
   background: #000;
-  font-family:
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
+  font-family: var(--fonte-texto);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+::selection {
+  background: var(--interacao);
+  color: var(--texto);
+}
+button {
+  font: inherit;
+  color: inherit;
+}
+button:focus-visible {
+  /* ciano da marca, com anel escuro por dentro para ter contraste sobre Floral White */
+  outline: 3px solid var(--interacao);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px var(--cor-dusk-blue);
+}
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
+/* ===== Tela de entrada ===== */
 .overlay {
   position: fixed;
   inset: 0;
   z-index: 10000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #009293;
-  color: #fff;
-  padding: 16px;
-  box-sizing: border-box;
+  overflow-y: auto;
+  background: var(--fundo);
+  color: var(--texto);
 }
 .overlay[hidden] {
   display: none;
 }
+.entrada,
 .intro-card {
-  max-width: 420px;
-  text-align: center;
+  box-sizing: border-box;
+  max-width: 480px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
 }
-.intro-card .logo {
-  width: 96px;
-  height: auto;
-}
-.intro-card h1 {
-  margin: 8px 0 4px;
-  font-size: 32px;
-}
-.intro-card p {
-  margin: 0 0 20px;
-  opacity: 0.9;
-  line-height: 1.4;
-}
-.intro-card .hint {
-  font-size: 14px;
-  margin-top: 16px;
-  opacity: 0.8;
-}
-.intro-card button {
-  display: block;
-  width: 100%;
-  margin: 10px 0;
-  padding: 16px;
-  font-size: 18px;
-  border-radius: 12px;
-  border: 0;
-  cursor: pointer;
-  font-weight: 600;
-}
-.intro-card button[hidden] {
-  display: none;
-}
-.intro-card .primary {
-  background: #fff;
-  color: #00686a;
-}
-.intro-card .secondary {
-  background: transparent;
-  color: #fff;
-  border: 2px solid rgba(255, 255, 255, 0.8);
-}
+.entrada[hidden],
 .intro-card[hidden] {
   display: none;
 }
-#intro-main {
-  position: relative;
+.entrada-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
-.intro-card .gear {
-  position: absolute;
-  top: -8px;
-  right: -8px;
+.entrada-texto {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px 0 32px;
+}
+.entrada-titulo {
+  margin: 0;
+  font: 700 clamp(30px, 8.6vw, 40px) / 1.12 var(--fonte-titulo);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.hint {
+  margin: 20px 0 0;
+  max-width: 34ch;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--texto-apoio);
+}
+.entrada-acoes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.entrada-acoes .hint {
+  margin: 4px 0 0;
+  font-size: 15px;
+}
+
+/* Botões: principal em Dusk Blue, secundário com contorno. Altura folgada para o polegar. */
+.primary,
+.secondary {
+  display: block;
+  width: 100%;
+  min-height: 60px;
+  margin: 0;
+  padding: 14px 20px;
+  border-radius: var(--raio);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--ease-saida),
+    opacity 160ms var(--ease-saida),
+    transform 160ms var(--ease-saida);
+}
+.primary {
+  border: 2px solid var(--acao);
+  background: var(--acao);
+  color: var(--acao-texto);
+}
+.secondary {
+  border: 2px solid var(--acao);
+  background: transparent;
+  color: var(--acao);
+}
+/* sem WebXR, "Ver sem óculos" é o único modo e vira o botão principal */
+#btn-cardboard[hidden] + #btn-magic {
+  background: var(--acao);
+  color: var(--acao-texto);
+}
+.primary:active:not(:disabled),
+.secondary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.secondary:active:not(:disabled) {
+  background: rgb(61 73 115 / 0.08);
+}
+.primary:disabled,
+.secondary:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.primary[hidden],
+.secondary[hidden] {
+  display: none;
+}
+
+/* Enquanto o app carrega (botões desabilitados até o boot) */
+.preparando {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--texto-apoio);
+}
+.preparando::after {
+  content: "";
+  display: block;
+  height: 4px;
+  margin-top: 10px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--interacao), transparent) 0 0 / 40% 100% no-repeat,
+    var(--borda-cor);
+  animation: preparando 1.2s var(--ease-desenho) infinite;
+}
+@keyframes preparando {
+  from {
+    background-position: -40% 0, 0 0;
+  }
+  to {
+    background-position: 140% 0, 0 0;
+  }
+}
+.preparando[hidden] {
+  display: none;
+}
+
+.icone {
+  flex: none;
+  display: grid;
+  place-items: center;
   width: 48px;
   height: 48px;
-  margin: 0;
+  margin: 0 -8px 0 0;
   padding: 0;
-  font-size: 26px;
+  border: 0;
+  border-radius: 50%;
   background: transparent;
-  color: #fff;
-  border-radius: 24px;
+  color: var(--texto);
+  cursor: pointer;
+}
+.icone svg,
+.corner svg,
+.stepper svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ===== Logo (o mesmo da Vinheta): cada parte é uma camada própria para animar só transform/opacity ===== */
+.marca {
+  position: relative;
+  flex: none;
+  width: min(58vw, 232px);
+  aspect-ratio: 1760 / 549;
+  transform-origin: 50% 50%;
+}
+.marca svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.marca-simbolo,
+.marca-texto,
+.marca-tag {
+  position: absolute;
+}
+/* posições de logo.svg (1760 × 549), em % para o logo escalar inteiro */
+.marca-simbolo {
+  left: 0;
+  top: 0;
+  width: 28.484%;
+  height: 95.556%;
+  transform-origin: 50% 50%;
+}
+.marca-texto {
+  left: 32.093%;
+  top: 31.9%;
+  width: 43.827%;
+  height: 68.249%;
+}
+.marca-tag {
+  left: 79.581%;
+  top: 31.712%;
+  width: 20.482%;
+  height: 28.24%;
+}
+.marca-linha {
+  position: absolute;
+  inset: 0;
+}
+/* máscaras de linha: as palavras sobem de dentro delas */
+.linha-previne {
+  clip-path: inset(-14% -4% 47.6% -4%);
+}
+.linha-quedas {
+  clip-path: inset(46.6% -4% -8% -4%);
+}
+/* origens no sistema de cada arquivo do Figma */
+[data-parte="traco"] {
+  transform-origin: 59.19% 4.52%;
+}
+[data-parte="arco"] {
+  transform-origin: 46.85% 34.98%;
+}
+[data-parte="marcador"] {
+  transform-origin: 71.35% 88.4%;
+}
+[data-parte="tag-v"] {
+  transform-origin: 39.86% 52.9%;
+}
+[data-parte="tag-r"] {
+  transform-origin: 64.25% 52.9%;
+}
+
+/* ===== Vinheta: fundo que cobre a Tela de entrada; só o logo fica por cima ===== */
+#vinheta {
+  display: none;
+}
+.vinheta #vinheta {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: var(--fundo);
+}
+.vinheta .marca {
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ===== Ajustes de visualização (Facilitador) ===== */
+.intro-card h1 {
+  margin: 8px 0 8px;
+  font: 700 32px/1.15 var(--fonte-titulo);
+}
+.intro-card > p {
+  margin: 0 0 28px;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--texto-apoio);
+}
+.intro-card .hint {
+  margin: 0 0 20px;
+  font-size: 15px;
+}
+.intro-card .primary,
+.intro-card .secondary {
+  margin-top: 12px;
 }
 .ajuste {
-  margin: 0 0 20px;
-  text-align: left;
-  font-size: 16px;
+  margin: 0 0 28px;
+  font-size: 17px;
+  font-weight: 600;
 }
 .stepper {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-top: 8px;
+  margin-top: 12px;
 }
-.intro-card .stepper button {
-  width: 56px;
+.stepper button {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
   margin: 0;
-  padding: 10px 0;
-  font-size: 24px;
-  background: #fff;
-  color: #00686a;
+  padding: 0;
+  border: 2px solid var(--acao);
+  border-radius: var(--raio);
+  background: transparent;
+  color: var(--acao);
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
 }
-.intro-card .stepper button:disabled {
+.stepper button:disabled {
   opacity: 0.4;
   cursor: default;
 }
 .stepper output {
   flex: 1;
   text-align: center;
-  font-size: 22px;
-  font-weight: 600;
+  font: 700 28px/1 var(--fonte-titulo);
+  font-variant-numeric: tabular-nums;
 }
 
+/* ===== Sobre a cena 3D ===== */
 .loading {
   position: fixed;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
   z-index: 9000;
-  background: rgba(0, 0, 0, 0.6);
-  color: #fff;
-  padding: 12px 20px;
-  border-radius: 8px;
+  background: var(--cor-dusk-blue);
+  color: var(--cor-floral-white);
+  padding: 12px 22px;
+  border-radius: var(--raio);
   font-size: 18px;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
 }
 .loading[hidden] {
   display: none;
@@ -138,23 +413,68 @@ body {
 
 .corner {
   position: fixed;
-  top: 8px;
-  left: 8px;
+  top: max(8px, env(safe-area-inset-top));
+  left: max(8px, env(safe-area-inset-left));
   z-index: 9500;
-  width: 40px;
-  height: 40px;
-  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: 0;
-  background: rgba(0, 0, 0, 0.35);
-  color: #fff;
-  font-size: 20px;
-  opacity: 0.6;
+  border-radius: 50%;
+  background: rgb(61 73 115 / 0.78);
+  color: var(--cor-floral-white);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+  cursor: pointer;
+}
+.corner svg {
+  width: 24px;
+  height: 24px;
 }
 #btn-toggle-stereo {
-  left: 56px;
+  left: calc(max(8px, env(safe-area-inset-left)) + 52px);
 }
 .corner[hidden] {
   display: none;
+}
+
+/* celular deitado: texto à esquerda, botões à direita, sem rolar */
+@media (orientation: landscape) and (max-height: 520px) {
+  .entrada {
+    max-width: 820px;
+    display: grid;
+    grid-template-columns: 1fr minmax(260px, 0.8fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 40px;
+  }
+  .entrada-topo {
+    grid-column: 1 / -1;
+  }
+  .entrada-texto {
+    padding: 16px 0 0;
+  }
+  .entrada-titulo {
+    font-size: clamp(24px, 7.5vh, 34px);
+  }
+  .hint {
+    font-size: 16px;
+  }
+  .entrada-acoes {
+    align-self: end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preparando::after {
+    animation: none;
+    background: var(--interacao);
+    opacity: 0.5;
+  }
+  .primary,
+  .secondary {
+    transition: none;
+  }
 }
 
 /* esconde o botao padrao de VR/tela cheia do A-Frame (usamos os nossos botoes) */

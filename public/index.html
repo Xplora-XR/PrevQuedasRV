@@ -3,30 +3,74 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#009293">
-  <title>PrevQuedasRV</title>
-  <link rel="icon" href="assets/ui/logo.png">
+  <meta name="theme-color" content="#FFFAF3">
+  <title>Previne Quedas VR</title>
+  <link rel="icon" href="assets/marca/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="css/app.css">
-  <script src="vendor/aframe.min.js"></script>
-  <script src="data/scenes.js"></script>
-  <script src="js/components.js"></script>
-  <script src="js/engine.js"></script>
+  <script>
+    // Vinheta: decide antes da primeira pintura, para a Tela de entrada não piscar antes dela.
+    // Com modo=magic o app entra direto e não há Vinheta. O timeout libera a tela se o script da Vinheta falhar
+    // antes de criar as animações (depois disso, o fim delas é que libera).
+    if (new URLSearchParams(location.search).get('modo') !== 'magic') {
+      document.documentElement.classList.add('vinheta');
+      window.vinhetaSeguranca = setTimeout(function () {
+        document.documentElement.classList.remove('vinheta');
+        var m = document.getElementById('intro-main');
+        if (m) m.inert = false;
+      }, 6000);
+    }
+  </script>
+  <!-- defer: o body (com a Vinheta) pinta enquanto estes baixam (ADR 0005). Não volte a carregá-los síncronos. -->
+  <script src="vendor/aframe.min.js" defer></script>
+  <script src="data/scenes.js" defer></script>
+  <script src="js/components.js" defer></script>
+  <script src="js/engine.js" defer></script>
 </head>
 <body>
   <!-- Tela de entrada (gesto do usuario libera audio, tela cheia e giroscopio) -->
   <div id="intro" class="overlay">
-    <div id="intro-main" class="intro-card">
-      <button id="btn-ajustes" class="gear" aria-label="Ajustes de visualização">⚙</button>
-      <img src="assets/ui/logo.png" alt="" class="logo">
-      <h1>Prev'quedasRV</h1>
-      <p>Realidade virtual para prevenção de quedas em casa</p>
-      <button id="btn-xr" class="primary" hidden>Entrar em VR (Meta Quest)</button>
-      <button id="btn-cardboard" class="primary" hidden>Usar com óculos (Cardboard)</button>
-      <button id="btn-magic" class="secondary">Ver sem óculos</button>
-      <button id="btn-install" class="secondary" hidden>Instalar app</button>
-      <p id="install-hint" class="hint" hidden>Para instalar: abra no Chrome → ⋮ → Instalar app</p>
-      <p class="hint">Olhe para um objeto por 1 segundo, ou toque na tela, para selecionar.</p>
+    <!-- Vinheta: fundo que cobre a Tela de entrada e recebe o toque de pular; o logo é o do cabeçalho -->
+    <div id="vinheta" aria-hidden="true"></div>
+    <div id="intro-main" class="entrada">
+      <header class="entrada-topo">
+        <div class="marca" aria-hidden="true">
+          <div class="marca-simbolo">
+            <svg data-parte="arco" viewBox="0 0 1292 1352"><path fill="#3D4973" d="M888.607 191.052C960.492 263.321 1004.92 362.938 1004.92 472.937L1004.89 478.102C1002.12 696.456 824.298 872.612 605.337 872.612L600.172 872.58C492.246 871.213 394.633 827.046 323.512 756.271L445.917 633.839C486.844 674.408 543.164 699.468 605.337 699.468C730.418 699.467 831.816 598.046 831.817 472.937C831.817 410.75 806.762 354.417 766.202 313.481L888.607 191.052Z"/></svg>
+            <svg data-parte="corpo" viewBox="0 0 1292 1352"><path fill="#3D4973" d="M492.84 1096.31C493.097 994.36 532.103 892.491 609.868 814.708L613.543 811.078C769.863 658.635 1020.14 659.845 1174.97 814.708L1178.6 818.383C1253.95 895.685 1291.75 995.958 1292 1096.31H1118.89C1118.64 1038.67 1096.53 981.114 1052.56 937.139C964.117 848.675 820.718 848.674 732.272 937.139C688.308 981.114 666.202 1038.67 665.944 1096.31L492.84 1096.31Z"/></svg>
+            <svg data-parte="cabeca" viewBox="0 0 1292 1352"><path fill="#3D4973" d="M739.467 529.208C739.467 573.833 703.299 610.009 658.684 610.009C614.069 610.009 577.901 573.833 577.901 529.208C577.901 484.582 614.069 448.406 658.684 448.406C703.299 448.406 739.467 484.582 739.467 529.208Z"/></svg>
+            <svg data-parte="marcador" viewBox="0 0 1292 1352"><path fill="#ECA400" d="M766.364 1158.68L890.889 1038.48L1077.41 1231.8L952.887 1352L766.364 1158.68Z"/></svg>
+            <svg data-parte="traco" viewBox="0 0 1292 1352"><path fill="#47E2E4" d="M703.577 0L825.814 122.265L122.237 826.001L0 703.736Z"/></svg>
+          </div>
+          <div class="marca-texto">
+            <div class="marca-linha linha-previne"><svg data-parte="texto-previne" viewBox="0 0 597 290" fill="#3D4973"><path d="M11.3297 149.358V55.9575H0V33.2982H23.212V46.8385H29.015C31.9626 42.0487 35.8773 38.3182 40.7592 35.647C45.7332 32.9758 51.7204 31.6402 58.7208 31.6402C67.2872 31.6402 74.5179 33.4363 80.413 37.0287C86.3081 40.621 90.7755 45.6411 93.8152 52.0888C96.8549 58.5366 98.3747 66.0897 98.3747 74.7482C98.3747 83.4066 96.9009 91.0058 93.9533 97.5457C91.0058 103.993 86.7226 109.014 81.1038 112.606C75.4851 116.106 68.6688 117.856 60.6552 117.856C54.5758 117.856 49.3716 116.751 45.0423 114.54C40.7131 112.237 37.305 109.014 34.818 104.869H34.2653V149.358H11.3297ZM54.4377 97.9602C61.4381 97.9602 66.6885 95.8877 70.1887 91.7427C73.6889 87.5977 75.439 81.9328 75.439 74.7482C75.439 67.5635 73.6889 61.8987 70.1887 57.7537C66.6885 53.6087 61.4381 51.5362 54.4377 51.5362C48.2662 51.5362 43.3383 53.2863 39.6538 56.7865C36.0615 60.1946 34.2653 64.9383 34.2653 71.0177V78.4787C34.2653 84.558 36.0615 89.3478 39.6538 92.848C43.3383 96.2561 48.2662 97.9602 54.4377 97.9602Z"/> <path d="M119.275 116.198V55.9575H107.945V33.2982H131.157V49.6018H136.96C139.171 43.7988 142.671 39.4696 147.461 36.6142C152.25 33.7587 157.639 32.331 163.626 32.331H170.673V52.227H162.659C155.474 52.227 150.178 54.2534 146.77 58.3063C143.454 62.3592 141.796 67.7017 141.796 74.3337V116.198H119.275Z"/> <path d="M218.476 117.856C209.541 117.856 201.758 116.106 195.126 112.606C188.494 109.014 183.382 103.993 179.789 97.5457C176.197 91.0058 174.401 83.3145 174.401 74.4718C174.401 65.6292 176.151 58.03 179.651 51.6743C183.151 45.2266 188.125 40.2986 194.573 36.8905C201.113 33.3903 208.804 31.6402 217.647 31.6402C226.306 31.6402 233.72 33.2982 239.892 36.6142C246.155 39.9302 250.945 44.6739 254.261 50.8453C257.577 57.0168 259.235 64.3857 259.235 72.952V80.6893H196.369C197.291 86.8608 199.639 91.5584 203.416 94.7823C207.192 98.0062 212.166 99.6182 218.338 99.6182C223.22 99.6182 227.088 98.7892 229.944 97.1312C232.799 95.4732 234.826 92.9401 236.023 89.532H258.959C257.117 98.3747 252.649 105.329 245.557 110.395C238.464 115.369 229.437 117.856 218.476 117.856ZM196.922 65.491H237.267C236.53 60.2407 234.503 56.3259 231.187 53.7468C227.871 51.0756 223.404 49.74 217.785 49.74C212.166 49.74 207.561 51.0756 203.969 53.7468C200.468 56.4181 198.12 60.3328 196.922 65.491Z"/> <path d="M297.337 116.198L261.828 33.2982H286.007L309.219 89.6702H309.772L332.293 33.2982H356.058L320.549 116.198H297.337Z"/> <path d="M366.386 116.198V33.2982H389.321V116.198H366.386ZM377.853 25.1463C374.353 25.1463 371.36 23.9489 368.873 21.554C366.478 19.067 365.28 16.0734 365.28 12.5732C365.28 9.07294 366.478 6.12538 368.873 3.7305C371.36 1.2435 374.353 0 377.853 0C381.354 0 384.301 1.2435 386.696 3.7305C389.183 6.12538 390.427 9.07294 390.427 12.5732C390.427 16.0734 389.183 19.067 386.696 21.554C384.301 23.9489 381.354 25.1463 377.853 25.1463Z"/> <path d="M413.848 116.198V55.9575H402.518V33.2982H425.73V46.8385H431.533C434.757 42.0487 438.81 38.3643 443.692 35.7852C448.574 33.1139 454.653 31.7783 461.93 31.7783C473.444 31.7783 482.333 34.9562 488.596 41.3118C494.952 47.5754 498.13 56.0036 498.13 66.5963V116.198H475.194V70.8795C475.194 64.8002 473.536 60.1946 470.22 57.0628C466.996 53.8389 462.252 52.227 455.989 52.227C449.725 52.227 444.936 53.8389 441.62 57.0628C438.396 60.1946 436.784 64.8002 436.784 70.8795V116.198H413.848Z"/> <path d="M555.257 117.856C546.323 117.856 538.539 116.106 531.907 112.606C525.275 109.014 520.163 103.993 516.571 97.5457C512.978 91.0058 511.182 83.3145 511.182 74.4718C511.182 65.6292 512.932 58.03 516.432 51.6743C519.933 45.2266 524.907 40.2986 531.354 36.8905C537.894 33.3903 545.586 31.6402 554.428 31.6402C563.087 31.6402 570.502 33.2982 576.673 36.6142C582.937 39.9302 587.727 44.6739 591.043 50.8453C594.359 57.0168 596.017 64.3857 596.017 72.952V80.6893H533.151C534.072 86.8608 536.421 91.5584 540.197 94.7823C543.974 98.0062 548.948 99.6182 555.119 99.6182C560.001 99.6182 563.87 98.7892 566.725 97.1312C569.581 95.4732 571.607 92.9401 572.805 89.532H595.74C593.898 98.3747 589.431 105.329 582.338 110.395C575.245 115.369 566.219 117.856 555.257 117.856ZM533.703 65.491H574.048C573.311 60.2407 571.285 56.3259 567.969 53.7468C564.653 51.0756 560.185 49.74 554.567 49.74C548.948 49.74 544.342 51.0756 540.75 53.7468C537.25 56.4181 534.901 60.3328 533.703 65.491Z"/></svg></div>
+            <div class="marca-linha linha-quedas"><svg data-parte="texto-quedas" viewBox="0 0 597 290" fill="#3D4973"><path d="M64.9384 289.358V244.869H64.3858C61.9909 249.014 58.5828 252.237 54.1614 254.54C49.8322 256.751 44.6279 257.856 38.5486 257.856C30.627 257.856 23.8108 256.106 18.0999 252.606C12.4812 249.014 8.19799 243.993 5.25044 237.546C2.30288 231.006 0.829102 223.407 0.829102 214.748C0.829102 206.09 2.34894 198.537 5.3886 192.089C8.42827 185.641 12.8957 180.621 18.7908 177.029C24.778 173.436 32.0087 171.64 40.4829 171.64C47.4834 171.64 53.4246 172.976 58.3064 175.647C63.2804 178.318 67.2412 182.049 70.1888 186.839H75.9918V173.298H99.2038V195.958H87.8741V289.358H64.9384ZM44.7661 237.96C50.9376 237.96 55.8194 236.256 59.4118 232.848C63.0962 229.348 64.9384 224.558 64.9384 218.479V211.018C64.9384 204.938 63.0962 200.195 59.4118 196.787C55.8194 193.286 50.9376 191.536 44.7661 191.536C37.7657 191.536 32.5153 193.609 29.0151 197.754C25.5149 201.899 23.7648 207.564 23.7648 214.748C23.7648 221.933 25.5149 227.598 29.0151 231.743C32.5153 235.888 37.7657 237.96 44.7661 237.96Z"/> <path d="M147.184 257.718C135.67 257.718 126.828 254.678 120.656 248.599C114.485 242.52 111.399 234.23 111.399 223.729V173.298H134.335V219.308C134.335 225.295 135.855 229.808 138.894 232.848C142.026 235.796 146.678 237.269 152.849 237.269C159.205 237.269 164.087 235.657 167.495 232.434C170.995 229.21 172.745 224.604 172.745 218.617V173.298H195.681V233.539H207.01V256.198H183.798V242.658H177.995C174.679 247.54 170.627 251.27 165.837 253.849C161.139 256.428 154.922 257.718 147.184 257.718Z"/> <path d="M259.44 257.856C250.506 257.856 242.722 256.106 236.09 252.606C229.458 249.014 224.346 243.993 220.754 237.546C217.161 231.006 215.365 223.315 215.365 214.472C215.365 205.629 217.115 198.03 220.616 191.674C224.116 185.227 229.09 180.299 235.538 176.891C242.077 173.39 249.769 171.64 258.611 171.64C267.27 171.64 274.685 173.298 280.856 176.614C287.12 179.93 291.91 184.674 295.226 190.845C298.542 197.017 300.2 204.386 300.2 212.952V220.689H237.334C238.255 226.861 240.604 231.558 244.38 234.782C248.157 238.006 253.131 239.618 259.302 239.618C264.184 239.618 268.053 238.789 270.908 237.131C273.764 235.473 275.79 232.94 276.988 229.532H299.923C298.081 238.375 293.614 245.329 286.521 250.395C279.429 255.369 270.402 257.856 259.44 257.856ZM237.886 205.491H278.231C277.494 200.241 275.468 196.326 272.152 193.747C268.836 191.076 264.368 189.74 258.75 189.74C253.131 189.74 248.525 191.076 244.933 193.747C241.433 196.418 239.084 200.333 237.886 205.491Z"/> <path d="M348.929 257.856C340.455 257.856 333.224 256.06 327.237 252.468C321.342 248.875 316.875 243.855 313.835 237.408C310.795 230.868 309.275 223.315 309.275 214.748C309.275 206.09 310.749 198.537 313.697 192.089C316.644 185.549 320.927 180.529 326.546 177.029C332.257 173.436 339.073 171.64 346.995 171.64C353.074 171.64 358.279 172.792 362.608 175.094C367.029 177.305 370.437 180.483 372.832 184.628H373.385V140.138H396.32V233.539H407.65V256.198H384.438V242.658H378.635C375.688 247.448 371.727 251.178 366.753 253.849C361.871 256.521 355.93 257.856 348.929 257.856ZM353.212 237.96C359.384 237.96 364.266 236.256 367.858 232.848C371.543 229.348 373.385 224.558 373.385 218.479V211.018C373.385 204.938 371.543 200.195 367.858 196.787C364.266 193.286 359.384 191.536 353.212 191.536C346.212 191.536 340.962 193.609 337.461 197.754C333.961 201.899 332.211 207.564 332.211 214.748C332.211 221.933 333.961 227.598 337.461 231.743C340.962 235.888 346.212 237.96 353.212 237.96Z"/> <path d="M447.341 257.718C437.577 257.718 429.932 255.369 424.405 250.672C418.878 245.882 416.115 239.618 416.115 231.881C416.115 223.683 418.97 217.373 424.681 212.952C430.392 208.531 438.59 206.32 449.275 206.32H473.04V203.142C473.04 194.207 467.697 189.74 457.012 189.74C447.709 189.74 442.09 192.964 440.156 199.412H417.358C419.201 190.293 423.484 183.384 430.208 178.687C436.932 173.989 445.867 171.64 457.012 171.64C469.355 171.64 478.751 174.404 485.198 179.93C491.738 185.457 495.008 193.517 495.008 204.109V233.539H505.785V256.198H482.573V242.658H476.77C473.915 247.448 470.092 251.178 465.302 253.849C460.513 256.428 454.525 257.718 447.341 257.718ZM450.795 240.309C455.124 240.309 458.947 239.526 462.263 237.96C465.579 236.394 468.204 234.322 470.138 231.743C472.072 229.071 473.04 226.078 473.04 222.762V221.518H450.38C442.09 221.518 437.945 224.604 437.945 230.776C437.945 233.815 439.097 236.164 441.399 237.822C443.702 239.48 446.834 240.309 450.795 240.309Z"/> <path d="M554.994 257.856C542.835 257.856 533.21 255.323 526.117 250.257C519.117 245.099 515.34 237.914 514.788 228.703H536.894C537.631 232.664 539.519 235.611 542.559 237.546C545.691 239.48 550.158 240.447 555.961 240.447C565.449 240.447 570.192 237.822 570.192 232.572C570.192 230.453 569.456 228.795 567.982 227.598C566.6 226.308 564.251 225.341 560.935 224.696L542.421 221.104C525.841 217.88 517.551 210.097 517.551 197.754C517.551 189.832 520.729 183.523 527.084 178.825C533.44 174.035 542.237 171.64 553.474 171.64C564.62 171.64 573.462 174.081 580.002 178.963C586.542 183.845 590.134 190.661 590.779 199.412H568.673C567.659 195.543 565.863 192.734 563.284 190.984C560.705 189.233 556.974 188.358 552.093 188.358C547.855 188.358 544.632 189.003 542.421 190.293C540.21 191.49 539.105 193.332 539.105 195.819C539.105 197.569 539.796 199.043 541.177 200.241C542.559 201.438 544.678 202.313 547.533 202.866L566.462 206.458C575.12 208.208 581.476 211.018 585.529 214.886C589.582 218.755 591.608 224.005 591.608 230.637C591.608 239.204 588.43 245.882 582.075 250.672C575.811 255.461 566.784 257.856 554.994 257.856Z"/></svg></div>
+          </div>
+          <div class="marca-tag">
+            <svg data-parte="tag-parentese-esq" viewBox="0 0 279 120"><path fill="#ECA400" d="M66.25 24.8447H59.627C40.4172 24.8447 24.8447 40.4172 24.8447 59.627C24.8448 78.8367 40.4172 94.4092 59.627 94.4092H66.25V119.254H59.627L58.8564 119.249C26.537 118.84 0.414226 92.7169 0.00488281 60.3975L0 59.627C0 26.9531 26.2805 0.417404 58.8564 0.00488281L59.627 0H66.25V24.8447Z"/></svg>
+            <svg data-parte="tag-v" viewBox="0 0 279 120"><path fill="#3D4973" d="M102.74 95.0001L77.9353 32.0175H94.0309L111.293 78.2047H111.682L128.71 32.0175H144.495L119.69 95.0001H102.74Z"/></svg>
+            <svg data-parte="tag-r" viewBox="0 0 279 120"><path fill="#3D4973" d="M151.654 95.0001V32.0175H185.09C191.88 32.0175 197.194 33.5467 201.03 36.6051C204.917 39.6636 206.861 43.8365 206.861 49.1239C206.861 52.6488 206.006 55.6295 204.295 58.0659C202.637 60.4504 200.356 62.0833 197.453 62.9645V63.2755C200.459 63.2755 202.766 64.1049 204.373 65.7637C206.032 67.3707 206.861 69.8071 206.861 73.0728V95.0001H192.243V71.6732H166.273V95.0001H151.654ZM166.273 58.9212H184.156C186.852 58.9212 188.926 58.2991 190.377 57.055C191.828 55.8109 192.554 54.0744 192.554 51.8454C192.554 49.5645 191.828 47.828 190.377 46.6357C188.926 45.3916 186.852 44.7695 184.156 44.7695H166.273V58.9212Z"/></svg>
+            <svg data-parte="tag-parentese-dir" viewBox="0 0 279 120"><path fill="#ECA400" d="M220.7 0.0361328C252.673 1.12629 278.259 27.3883 278.259 59.627L278.254 60.3975C277.85 92.2831 252.418 118.135 220.7 119.217V94.3457C238.947 93.2753 253.414 78.1421 253.414 59.627C253.414 41.1118 238.947 25.9776 220.7 24.9072V0.0361328Z"/></svg>
+          </div>
+        </div>
+        <button id="btn-ajustes" class="icone" aria-label="Ajustes de visualização">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </header>
+      <div class="entrada-texto entrada-item">
+        <h1 class="so-leitor">Previne Quedas VR</h1>
+        <p class="entrada-titulo">Realidade virtual para prevenção de quedas em casa</p>
+        <p class="hint">Olhe para um objeto por 1 segundo, ou toque na tela, para selecionar.</p>
+      </div>
+      <div class="entrada-acoes entrada-item">
+        <!-- Os botões de entrada ficam desabilitados até o boot() do app.js (ADR 0005) -->
+        <p id="preparando" class="preparando" aria-live="polite">Preparando…</p>
+        <button id="btn-xr" class="primary" hidden disabled>Entrar em VR (Meta Quest)</button>
+        <button id="btn-cardboard" class="primary" hidden disabled>Usar com óculos (Cardboard)</button>
+        <button id="btn-magic" class="secondary" disabled>Ver sem óculos</button>
+        <button id="btn-install" class="secondary" hidden>Instalar app</button>
+        <p id="install-hint" class="hint" hidden>Para instalar: abra no Chrome → ⋮ → Instalar app</p>
+      </div>
     </div>
     <!-- Ajuste de visualizacao (Facilitador): so vale com rastreamento so rotacao -->
     <div id="ajustes" class="intro-card" hidden>
@@ -35,9 +79,9 @@
       <div class="ajuste" data-campo="altura">
         <span id="lbl-altura">Altura dos olhos</span>
         <div class="stepper" role="group" aria-labelledby="lbl-altura">
-          <button type="button" data-passo="-1" aria-label="Diminuir altura">−</button>
+          <button type="button" data-passo="-1" aria-label="Diminuir altura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
           <output aria-live="polite"></output>
-          <button type="button" data-passo="1" aria-label="Aumentar altura">+</button>
+          <button type="button" data-passo="1" aria-label="Aumentar altura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
         </div>
       </div>
       <p class="hint">No óculos de RV (Meta Quest) a altura é a real da pessoa; este ajuste não se aplica.</p>
@@ -45,10 +89,121 @@
       <button id="btn-ajustes-voltar" type="button" class="primary">Voltar</button>
     </div>
   </div>
+  <script>
+    // Vinheta (GLOSSARY.md): o logo se monta no centro e vai para o cabeçalho da Tela de entrada (até 3,0 s).
+    // Só transform e opacity, que seguem no compositor enquanto o A-Frame trava a thread principal (ADR 0005).
+    // Pular: um click (não pointerdown) na camada #vinheta, ou Enter/Espaço/Esc. A camada segura os toques
+    // até sair do DOM, para o toque de pular nunca chegar aos botões (eles liberam áudio, tela cheia e giroscópio).
+    (function () {
+      var html = document.documentElement;
+      var camada = document.getElementById('vinheta');
+      if (!html.classList.contains('vinheta') || !Element.prototype.animate) { html.classList.remove('vinheta'); camada.remove(); return; }
+      var main = document.getElementById('intro-main');
+      var marca = main.querySelector('.marca');
+      var SAIDA = 'cubic-bezier(0.22, 1, 0.36, 1)', DESENHO = 'cubic-bezier(0.65, 0, 0.35, 1)';
+      var anims = [], fundo, viagem, acabou = false, pulando = false;
+      function anima(el, keyframes, inicio, duracao, easing) {
+        var a = el.animate(keyframes, { delay: inicio, duration: duracao, easing: easing || SAIDA, fill: 'both' });
+        anims.push(a);
+        return a;
+      }
+      function parte(nome) { return marca.querySelector('[data-parte="' + nome + '"]'); }
+      main.inert = true; // o leitor de tela não chega à Tela de entrada coberta
+
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        // logo já no lugar, só fade (~0,6 s)
+        anima(marca, [{ opacity: 0 }, { opacity: 1 }], 0, 250, 'ease-out');
+        fundo = anima(camada, [{ opacity: 1 }, { opacity: 0 }], 250, 350, 'ease-out');
+      } else {
+        // FLIP: o logo começa grande no centro da tela e termina no cabeçalho
+        var r = marca.getBoundingClientRect();
+        var k = Math.min(innerWidth * 0.8, 360) / r.width;
+        var dx = innerWidth / 2 - (r.left + r.width / 2), dy = innerHeight / 2 - (r.top + r.height / 2);
+        var centro = 'translate(' + dx + 'px, ' + dy + 'px) scale(' + k + ')';
+
+        // 1 · Queda e amparo (0–1,3 s): o símbolo, 1,8× maior, no centro do logo
+        var simboloNoCentro = 'translate(125.54%, 2.33%) scale(1.8)';
+        // o traço "se desenha" na diagonal: escala só ao longo do próprio eixo (135°)
+        anima(parte('traco'), [{ transform: 'rotate(135deg) scaleX(0.001) rotate(-135deg)', opacity: 0 },
+          { opacity: 1, offset: 0.08 }, { transform: 'rotate(135deg) scaleX(1) rotate(-135deg)', opacity: 1 }], 80, 440, DESENHO);
+        anima(parte('cabeca'), [{ transform: 'translate(23.2%, -22.2%)', opacity: 0 },
+          { opacity: 1, offset: 0.35 }, { transform: 'translate(0%, 0%)', opacity: 1 }], 260, 640, 'cubic-bezier(0.5, 0, 0.25, 1)');
+        anima(parte('arco'), [{ transform: 'rotate(-110deg)', opacity: 0 }, { transform: 'rotate(0deg)', opacity: 1 }], 560, 580);
+        anima(parte('corpo'), [{ transform: 'translateY(13.3%)', opacity: 0 }, { transform: 'translateY(0%)', opacity: 1 }], 680, 500);
+        anima(parte('marcador'), [{ transform: 'scale(0.001) rotate(-45deg)' },
+          { transform: 'scale(1.12) rotate(6deg)', offset: 0.65 }, { transform: 'scale(1) rotate(0deg)' }], 880, 420);
+
+        // 2 · Assinatura (1,2–2,1 s)
+        anima(marca.querySelector('.marca-simbolo'), [{ transform: simboloNoCentro },
+          { transform: 'translate(0%, 0%) scale(1)' }], 1200, 600);
+        anima(parte('texto-previne'), [{ transform: 'translateY(66%)' }, { transform: 'translateY(0%)' }], 1380, 500);
+        anima(parte('texto-quedas'), [{ transform: 'translateY(66%)' }, { transform: 'translateY(0%)' }], 1460, 500);
+        anima(parte('tag-parentese-esq'), [{ transform: 'translateX(-28.7%)', opacity: 0 }, { transform: 'translateX(0%)', opacity: 1 }], 1640, 400);
+        anima(parte('tag-parentese-dir'), [{ transform: 'translateX(28.7%)', opacity: 0 }, { transform: 'translateX(0%)', opacity: 1 }], 1640, 400);
+        var MOLA = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
+        anima(parte('tag-v'), [{ transform: 'scale(0.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], 1760, 300, MOLA);
+        anima(parte('tag-r'), [{ transform: 'scale(0.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], 1820, 300, MOLA);
+
+        // 3 · Passagem (2,3–3,0 s): o logo vai para o cabeçalho e a Tela de entrada aparece
+        viagem = anima(marca, [{ transform: centro }, { transform: 'translate(0px, 0px) scale(1)' }], 2300, 560, DESENHO);
+        Array.prototype.forEach.call(main.querySelectorAll('.entrada-item'), function (el, i) {
+          anima(el, [{ transform: 'translateY(16px)', opacity: 0 }, { transform: 'translateY(0px)', opacity: 1 }], 2620 + 60 * i, 320);
+        });
+        fundo = anima(camada, [{ opacity: 1 }, { opacity: 0 }], 2600, 400);
+      }
+
+      clearTimeout(window.vinhetaSeguranca); // as animações existem: o fim delas libera a tela
+
+      function fim() {
+        if (acabou) return;
+        acabou = true;
+        anims.forEach(function (a) { a.cancel(); }); // o estado final é o estado sem animação
+        camada.remove();
+        html.classList.remove('vinheta');
+        main.inert = false;
+        document.removeEventListener('keydown', tecla, true);
+      }
+      function pular() {
+        if (pulando || acabou) return;
+        pulando = true;
+        var opacidade = getComputedStyle(camada).opacity;
+        fundo.cancel();
+        // a Tela de entrada vai para o estado final já, sob a camada, que some em 200 ms
+        anims.forEach(function (a) { if (a !== fundo && !marca.contains(a.effect.target)) a.finish(); });
+        var some = camada.animate([{ opacity: opacidade }, { opacity: 0 }], { duration: 200, easing: 'ease-out', fill: 'forwards' });
+        function logoNoFim() { anims.forEach(function (a) { if (marca.contains(a.effect.target)) a.finish(); }); }
+        if (!viagem || viagem.playState === 'finished') {
+          // o logo já está no cabeçalho: só termina o que falta, sem piscar
+          var op = getComputedStyle(marca).opacity;
+          logoNoFim();
+          if (op < 1) anima(marca, [{ opacity: op }, { opacity: 1 }], 0, 160, 'ease-out');
+          some.finished.then(fim, fim);
+          return;
+        }
+        // no meio da montagem ou da viagem: o logo sai, vai para o fim e reaparece no cabeçalho (sem "teletransporte")
+        var saida = marca.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 100, easing: 'ease-in', fill: 'forwards' });
+        anims.push(saida);
+        saida.finished.then(function () {
+          logoNoFim();
+          return anima(marca, [{ opacity: 0 }, { opacity: 1 }], 0, 160, 'ease-out').finished;
+        }).then(fim, fim);
+      }
+      function tecla(e) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); pular(); }
+      }
+      fundo.finished.then(fim, function () {});
+      camada.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); pular(); });
+      document.addEventListener('keydown', tecla, true);
+    })();
+  </script>
 
   <div id="loading" class="loading" hidden>Carregando…</div>
-  <button id="btn-home" class="corner" hidden aria-label="Voltar ao início">⌂</button>
-  <button id="btn-toggle-stereo" class="corner" hidden aria-label="Entrar no modo óculos">👓</button>
+  <button id="btn-home" class="corner" hidden aria-label="Voltar ao início">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h5v-6h4v6h5V9"/></svg>
+  </button>
+  <button id="btn-toggle-stereo" class="corner" hidden aria-label="Entrar no modo óculos">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v8.5a1.5 1.5 0 0 1-1.5 1.5H15l-1.6-2.4a1.7 1.7 0 0 0-2.8 0L9 18H4.5A1.5 1.5 0 0 1 3 16.5z"/><circle cx="8" cy="12.5" r="1.6"/><circle cx="16" cy="12.5" r="1.6"/></svg>
+  </button>
 
   <a-scene
     vr-mode-ui="enabled: false"
@@ -79,7 +234,7 @@
     </a-entity>
   </a-scene>
 
-  <script src="js/app.js"></script>
+  <script src="js/app.js" defer></script>
   <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
 </body>
 </html>

@@ -8,7 +8,7 @@
  * faz o navegador instalar este service worker de novo.
  */
 // pwa:inicio (gerado, nao edite a mao)
-const VERSAO = "d219f37b0e4a";
+const VERSAO = "68be96cd7068";
 const ARQUIVOS = [
  "assets/audio/escolha-cena.mp3",
  "assets/audio/prev-ban-barras.mp3",
@@ -32,6 +32,14 @@ const ARQUIVOS = [
  "assets/audio/riscos-quarto-fios.mp3",
  "assets/audio/riscos-quarto-puxador.mp3",
  "assets/audio/riscos-quarto-sapatos.mp3",
+ "assets/fontes/funnel-display-latin-ext.woff2",
+ "assets/fontes/funnel-display-latin.woff2",
+ "assets/fontes/plus-jakarta-sans-latin-ext.woff2",
+ "assets/fontes/plus-jakarta-sans-latin.woff2",
+ "assets/marca/favicon.svg",
+ "assets/marca/icone-192.png",
+ "assets/marca/icone-512.png",
+ "assets/marca/icone-maskable-512.png",
  "assets/models/banheiro-risco.glb",
  "assets/models/banheiro.glb",
  "assets/models/canaleta.glb",
@@ -62,8 +70,6 @@ const ARQUIVOS = [
  "assets/ui/bt-bolinha.png",
  "assets/ui/bt-pause.png",
  "assets/ui/bt-play.png",
- "assets/ui/icon-192.png",
- "assets/ui/icon-maskable-512.png",
  "assets/ui/logo.png",
  "assets/ui/prev-banheiro.png",
  "assets/ui/prev-quarto.png",

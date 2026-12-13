@@ -114,7 +114,7 @@ local, marque como publicados e faça commit da pasta `public/ambientes/` seguin
 ### Aplicativo instalado (PWA)
 
 O App do visitante pode ser instalado pelo Chrome do Android, no menu ⋮ → "Instalar app" (veja a [ADR 0001](adr/0001-pwa-em-vez-de-loja.md)).
-O `public/manifest.json` define o nome, os ícones (`assets/ui/icon-*.png`) e a abertura em tela cheia. O `public/sw.js` guarda o
+O `public/manifest.json` define o nome, os ícones (`assets/marca/icone-*.png`, gerados de `docs/identidade/figma/icone-*.svg`) e a abertura em tela cheia. O `public/sw.js` guarda o
 app e as Cenas originais para uso offline. Os ambientes e o editor não passam pelo service worker.
 
 A lista de arquivos do pré-cache e a versão do `sw.js` são geradas por `npm run pwa` (`tools/pwa.js`). O workflow do Pages
@@ -183,7 +183,7 @@ O que foi **gerado** (`data/`, `assets/`, `vendor/`) veio do exportador do Unity
 
 | Tela | Rota interna (`goTo`) | Montada por | O que faz |
 |---|---|---|---|
-| Entrada (HTML) | — | `index.html` `#intro` | Botões "Usar com óculos" e "Ver sem óculos". O gesto do usuário libera áudio, tela cheia e giroscópio. |
+| Entrada (HTML) | — | `index.html` `#intro` | Botões "Usar com óculos" e "Ver sem óculos". O gesto do usuário libera áudio, tela cheia e giroscópio. Ao carregar, a Vinheta (`#vinheta` e o script inline logo depois de `#intro`) monta o logo e o leva ao cabeçalho; não roda com `modo=magic` nem na volta pelo ⌂. Os botões ficam desabilitados até o `boot()` (ADR 0005). |
 | Tutorial | `tutorial` (ou `0`) | `buildTutorial()` | Vídeo num painel 3D, play/pause, barra de progresso, "Avançar". |
 | Menu | `menu` (ou `1`) | `buildMenu()` | Os 4 cômodos originais e, se houver ambientes publicados, o card "Outros ambientes". |
 | Outros ambientes | `lista:<página>` | `buildList()` | Grade 3×2 com miniaturas e paginação. Deixa um vão no centro, para a mira não abrir nada sozinha. |

@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "createdAt": "2026-12-13T17:29:53.622Z",
+        "reason": "brand-mandated: Figma identity (docs/identidade/figma/tipografia.svg) pins Plus Jakarta Sans for text; recorded in PRODUCT.md Brand Commitments"
+      }
+    ]
+  }
+}

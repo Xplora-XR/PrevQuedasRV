@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T17:40:31+00:00",
+  "title": "Design System: Previne Quedas VR",
+  "extensions": {
+    "colorMeta": {
+      "dusk-blue": {
+        "role": "primary",
+        "displayName": "Dusk Blue",
+        "canonical": "oklch(41.5% 0.072 270.9)",
+        "tonalRamp": [
+          "oklch(15% 0.048 271)",
+          "oklch(25% 0.057 271)",
+          "oklch(37% 0.068 271)",
+          "oklch(49% 0.065 271)",
+          "oklch(61% 0.055 271)",
+          "oklch(73% 0.044 271)",
+          "oklch(85% 0.033 271)",
+          "oklch(95% 0.024 271)"
+        ]
+      },
+      "neon-ice": {
+        "role": "secondary",
+        "displayName": "Neon Ice",
+        "canonical": "oklch(83.5% 0.126 196.3)",
+        "tonalRamp": [
+          "oklch(15% 0.018 196)",
+          "oklch(25% 0.034 196)",
+          "oklch(37% 0.053 196)",
+          "oklch(49% 0.072 196)",
+          "oklch(61% 0.090 196)",
+          "oklch(73% 0.109 196)",
+          "oklch(85% 0.124 196)",
+          "oklch(95% 0.108 196)"
+        ]
+      },
+      "amber": {
+        "role": "tertiary",
+        "displayName": "Amber",
+        "canonical": "oklch(76.9% 0.161 77.2)",
+        "tonalRamp": [
+          "oklch(15% 0.036 77)",
+          "oklch(25% 0.056 77)",
+          "oklch(37% 0.081 77)",
+          "oklch(49% 0.105 77)",
+          "oklch(61% 0.129 77)",
+          "oklch(73% 0.153 77)",
+          "oklch(85% 0.144 77)",
+          "oklch(95% 0.124 77)"
+        ]
+      },
+      "floral-white": {
+        "role": "neutral",
+        "displayName": "Floral White",
+        "canonical": "oklch(98.7% 0.011 76.6)",
+        "tonalRamp": [
+          "oklch(15% 0.006 77)",
+          "oklch(25% 0.007 77)",
+          "oklch(37% 0.008 77)",
+          "oklch(49% 0.009 77)",
+          "oklch(61% 0.010 77)",
+          "oklch(73% 0.010 77)",
+          "oklch(85% 0.011 77)",
+          "oklch(95% 0.011 77)"
+        ]
+      },
+      "texto-apoio": {
+        "role": "neutral",
+        "displayName": "Cinza de Apoio",
+        "canonical": "oklch(40.2% 0 0)",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(25% 0.000 0)",
+          "oklch(37% 0.000 0)",
+          "oklch(49% 0.000 0)",
+          "oklch(61% 0.000 0)",
+          "oklch(73% 0.000 0)",
+          "oklch(85% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "borda": {
+        "role": "neutral",
+        "displayName": "Borda Dusk 15%",
+        "canonical": "rgb(61 73 115 / 0.15)"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Frase principal da Tela de entrada."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Título de telas internas (Ajustes)."
+      },
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "Valor do stepper, algarismos tabulares."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Dicas e descrições em Cinza de Apoio, até 34ch."
+      },
+      "body-sm": {
+        "displayName": "Body pequeno",
+        "purpose": "Dica abaixo dos botões; menor texto da interface."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Texto dos botões de largura total."
+      }
+    },
+    "shadows": [
+      {
+        "name": "anel-foco",
+        "value": "0 0 0 2px #3d4973",
+        "purpose": "Anel interno Dusk Blue sob o outline Neon Ice de 3px (offset 3px) em :focus-visible."
+      },
+      {
+        "name": "flutuante-cena",
+        "value": "0 6px 20px rgb(0 0 0 / 0.25)",
+        "purpose": "Aviso Carregando… sobre a cena 3D. Nunca sobre Floral White."
+      },
+      {
+        "name": "flutuante-canto",
+        "value": "0 2px 8px rgb(0 0 0 / 0.25)",
+        "purpose": "Botões de canto sobre a cena 3D."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-saida",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Curva padrão: estados de botão e entradas da Vinheta."
+      },
+      {
+        "name": "ease-desenho",
+        "value": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "purpose": "Traço do símbolo, FLIP do logo e barra de progresso."
+      },
+      {
+        "name": "mola",
+        "value": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "purpose": "Só nas letras V e R da tag na Vinheta."
+      },
+      {
+        "name": "estado",
+        "value": "160ms",
+        "purpose": "Transições de toque (scale 0.98, fundo, opacidade)."
+      },
+      {
+        "name": "vinheta",
+        "value": "3000ms",
+        "purpose": "Duração máxima da Vinheta; reduzida a ~600ms de fade com prefers-reduced-motion."
+      },
+      {
+        "name": "pular",
+        "value": "200ms",
+        "purpose": "Saída da camada da Vinheta ao pular."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "deitado",
+        "value": "(orientation: landscape) and (max-height: 520px)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ação principal de largura total, ancorada embaixo.",
+      "html": "<button class=\"ds-btn-primary\">Usar com óculos (Cardboard)</button>",
+      "css": ".ds-btn-primary{display:block;width:100%;min-height:60px;padding:14px 20px;border:2px solid #3d4973;border-radius:16px;background:#3d4973;color:#fffaf3;font:600 19px/1.25 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer;transition:transform 160ms cubic-bezier(0.22,1,0.36,1)}.ds-btn-primary:active{transform:scale(0.98)}.ds-btn-primary:focus-visible{outline:3px solid #47e2e4;outline-offset:3px;box-shadow:0 0 0 2px #3d4973}.ds-btn-primary:disabled{opacity:.4;cursor:default}"
+    },
+    {
+      "name": "Botão secundário",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Alternativa com contorno Dusk Blue.",
+      "html": "<button class=\"ds-btn-secondary\">Ver sem óculos</button>",
+      "css": ".ds-btn-secondary{display:block;width:100%;min-height:60px;padding:14px 20px;border:2px solid #3d4973;border-radius:16px;background:transparent;color:#3d4973;font:600 19px/1.25 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer;transition:background-color 160ms cubic-bezier(0.22,1,0.36,1),transform 160ms cubic-bezier(0.22,1,0.36,1)}.ds-btn-secondary:active{transform:scale(0.98);background:rgb(61 73 115 / .08)}.ds-btn-secondary:focus-visible{outline:3px solid #47e2e4;outline-offset:3px;box-shadow:0 0 0 2px #3d4973}"
+    },
+    {
+      "name": "Botão de ícone",
+      "kind": "button",
+      "refersTo": "button-icon",
+      "description": "Círculo de 48px com ícone de traço (ajustes).",
+      "html": "<button class=\"ds-btn-icone\" aria-label=\"Ajustes\"><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M4 7h4M16 7h4M4 17h10M18 17h2\"/></svg></button>",
+      "css": ".ds-btn-icone{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:transparent;color:#3d4973;cursor:pointer}.ds-btn-icone svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.ds-btn-icone:focus-visible{outline:3px solid #47e2e4;outline-offset:3px;box-shadow:0 0 0 2px #3d4973}"
+    },
+    {
+      "name": "Stepper",
+      "kind": "custom",
+      "refersTo": "stepper-button",
+      "description": "Ajuste numérico com botões de 60px e valor em Funnel Display.",
+      "html": "<div class=\"ds-stepper\"><button aria-label=\"Diminuir\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 12h14\"/></svg></button><output>1,20 m</output><button aria-label=\"Aumentar\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 12h14M12 5v14\"/></svg></button></div>",
+      "css": ".ds-stepper{display:flex;align-items:center;gap:12px;color:#3d4973}.ds-stepper button{display:grid;place-items:center;width:60px;height:60px;padding:0;border:2px solid #3d4973;border-radius:16px;background:transparent;color:#3d4973;cursor:pointer}.ds-stepper button:focus-visible{outline:3px solid #47e2e4;outline-offset:3px;box-shadow:0 0 0 2px #3d4973}.ds-stepper svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.ds-stepper output{flex:1;text-align:center;font:700 28px/1 'Funnel Display',system-ui,sans-serif;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Progresso",
+      "kind": "custom",
+      "description": "Rótulo Preparando… com barra de brilho Neon Ice.",
+      "html": "<p class=\"ds-preparando\">Preparando…</p>",
+      "css": ".ds-preparando{margin:0;font:600 15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;color:#484848}.ds-preparando::after{content:'';display:block;height:4px;margin-top:10px;border-radius:2px;background:linear-gradient(90deg,transparent,#47e2e4,transparent) 0 0/40% 100% no-repeat,rgb(61 73 115 / .15);animation:ds-prep 1.2s cubic-bezier(0.65,0,0.35,1) infinite}@keyframes ds-prep{from{background-position:-40% 0,0 0}to{background-position:140% 0,0 0}}@media (prefers-reduced-motion:reduce){.ds-preparando::after{animation:none;background:#47e2e4;opacity:.5}}"
+    },
+    {
+      "name": "Botão de canto",
+      "kind": "button",
+      "description": "Controle sobre a cena 3D: círculo Dusk Blue 78% com sombra.",
+      "html": "<button class=\"ds-canto\" aria-label=\"Voltar ao início\"><svg viewBox=\"0 0 24 24\"><path d=\"M4 11l8-7 8 7M6 10v10h12V10\"/></svg></button>",
+      "css": ".ds-canto{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgb(61 73 115 / .78);color:#fffaf3;box-shadow:0 2px 8px rgb(0 0 0 / .25);cursor:pointer}.ds-canto svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.ds-canto:focus-visible{outline:3px solid #47e2e4;outline-offset:3px;box-shadow:0 0 0 2px #3d4973}"
+    }
+  ],
+  "narrative": {
+    "northStar": "O Amparo Sereno",
+    "overview": "**Creative North Star: \"O Amparo Sereno\"**\n\nUma tela de app em coluna única, clara e calma, feita para ser lida por quem enxerga pouco e operada com o polegar. O fundo Floral White ocupa a tela inteira; o Dusk Blue carrega o texto, os títulos, os ícones e a ação principal; o Neon Ice aparece só quando algo está sendo tocado, selecionado ou carregando; o Amber fica dentro do logo. O sistema é plano: profundidade vem do contraste de cor e do contorno sólido, não de sombras.\n\nA marca é a única coisa que se move com autoria. Na Vinheta, o logo se monta no centro e viaja (FLIP) até o lugar dele no cabeçalho; depois disso, a tela fica parada e responde ao toque com transições curtas. O tom é de cuidado, não de susto: nada pisca, nada chama atenção além do que o Facilitador precisa tocar.\n\nA identidade é fixada pelo Figma do cliente (`docs/identidade/figma/`), na proporção 60 · 25 · 10 · 5. Este arquivo registra como ela foi aplicada no código entregue.",
+    "keyCharacteristics": [
+      "Fundo Floral White em tela cheia, sem cartões flutuando sobre ele.",
+      "Dusk Blue como única cor de texto forte e de ação.",
+      "Neon Ice reservado para foco, seleção e progresso.",
+      "Raio único de 16 px e contorno sólido Dusk Blue de 2 px.",
+      "Alvos de toque grandes (60 px de altura nos botões, 48 px nos ícones).",
+      "Um único momento animado autoral: a Vinheta."
+    ],
+    "rules": [
+      {
+        "name": "The Gelo Não Fala Rule",
+        "body": "Neon Ice nunca é texto sobre fundo claro. Ele marca estado (foco, seleção, progresso) e forma do logo; quem fala é o Dusk Blue.",
+        "section": "colors"
+      },
+      {
+        "name": "The 60 · 25 · 10 · 5 Rule",
+        "body": "Por tela, Floral White domina, Dusk Blue estrutura, Neon Ice pontua e Amber quase não aparece. Se o Amber está ganhando área fora do logo, a tela saiu da marca.",
+        "section": "colors"
+      },
+      {
+        "name": "The Âmbar Grande Rule",
+        "body": "Texto sobre Amber só em Dusk Blue, grande ou em negrito.",
+        "section": "colors"
+      },
+      {
+        "name": "The Nada Abaixo de 15 Rule",
+        "body": "O menor texto da interface tem 15 px. O público é idoso e de baixa visão.",
+        "section": "typography"
+      },
+      {
+        "name": "The Plano Sobre Floral Rule",
+        "body": "Nada que fica sobre o Floral White ganha sombra. Sombra só existe para separar um controle da cena 3D.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do usar Floral White (#fffaf3) como fundo de tela cheia e Dusk Blue (#3d4973) para todo texto forte, ícone e ação principal.",
+      "Do reservar Neon Ice (#47e2e4) para foco, seleção e progresso, sempre com o anel interno Dusk Blue no foco.",
+      "Do manter botões de largura total com 60 px de altura mínima, raio de 16 px e contorno sólido de 2 px.",
+      "Do desenhar ícones como SVG de traço único em `currentColor`, traço 1.8 e pontas arredondadas.",
+      "Do limitar transições de estado a 160 ms com a curva de saída, e desligá-las com `prefers-reduced-motion`.",
+      "Do somar as safe areas a todas as margens de borda da tela."
+    ],
+    "donts": [
+      "Don't usar Neon Ice como cor de texto sobre fundo claro.",
+      "Don't colocar texto pequeno ou fino sobre Amber; só Dusk Blue grande ou em negrito.",
+      "Don't dar sombra a nada que esteja sobre o Floral White.",
+      "Don't usar texto abaixo de 15 px nem alvos de toque abaixo de 44 px.",
+      "Don't criar uma segunda animação autoral; a Vinheta é o único momento de marca em movimento, e as demais transições animam só `transform` e `opacity`.",
+      "Don't alterar as cores, proporções ou posições internas do logo; ele vem do Figma."
+    ]
+  }
+}
