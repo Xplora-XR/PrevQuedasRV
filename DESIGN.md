@@ -198,6 +198,14 @@ O logo se monta e vai para o cabeçalho, em no máximo 3,0 s, animando só `tran
 - **Movimento reduzido:** logo já no lugar, só fade (~0,6 s).
 - Curvas: saída `cubic-bezier(0.22, 1, 0.36, 1)`, desenho `cubic-bezier(0.65, 0, 0.35, 1)`, mola `cubic-bezier(0.34, 1.56, 0.64, 1)` (só nas letras da tag).
 
+## Editor (PC da Equipe)
+
+O Editor de ambientes (`public/editor.html`, `public/css/editor.css`) usa a mesma marca em densidade de desktop: fundo Floral White, texto e ação principal em Dusk Blue, Neon Ice na seleção da lista, nas abas ativas e no foco, Amber só no logo completo do cabeçalho (`public/assets/marca/logo.svg`, cópia sem edição do `logo.svg` do Figma). Títulos em Funnel Display, o resto em Plus Jakarta Sans a 14 px (a regra dos 15 px vale para o App do visitante).
+
+- Raio de 16 px nos botões, cartões e diálogos; campos de formulário com 10 px. Cartões e diálogos com contorno sólido, sem tracejado.
+- Sombra só na barra de ferramentas, no aviso e no toast que ficam sobre a cena 3D.
+- As cores de Risco, Prevenção e Informação ficam como estão: são as mesmas dos contornos na cena 3D.
+
 ## Do's and Don'ts
 
 ### Do:

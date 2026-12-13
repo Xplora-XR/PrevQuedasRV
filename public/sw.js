@@ -8,7 +8,7 @@
  * faz o navegador instalar este service worker de novo.
  */
 // pwa:inicio (gerado, nao edite a mao)
-const VERSAO = "68be96cd7068";
+const VERSAO = "cb5138577b30";
 const ARQUIVOS = [
  "assets/audio/escolha-cena.mp3",
  "assets/audio/prev-ban-barras.mp3",
@@ -40,6 +40,7 @@ const ARQUIVOS = [
  "assets/marca/icone-192.png",
  "assets/marca/icone-512.png",
  "assets/marca/icone-maskable-512.png",
+ "assets/marca/logo.svg",
  "assets/models/banheiro-risco.glb",
  "assets/models/banheiro.glb",
  "assets/models/canaleta.glb",
