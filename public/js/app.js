@@ -622,6 +622,9 @@
     // O raio da mira sai do olho, nao do anel (1,2 m a frente): senao a casinha e o botao Menu, mais perto
     // que isso, nunca sao mirados. Fica aqui porque o cursor (rayOrigin: entity) zera a origem ao iniciar.
     document.getElementById('cursor').setAttribute('raycaster', 'origin', '0 0 1.2');
+    // Os botoes de entrada nascem desabilitados: com os scripts em defer a Tela de entrada aparece antes do app (ADR 0005)
+    ['btn-xr', 'btn-cardboard', 'btn-magic'].forEach(function (id) { document.getElementById(id).disabled = false; });
+    document.getElementById('preparando').hidden = true;
     if (params.get('modo') === 'magic') start();
   }
   if (sceneEl.hasLoaded) boot(); else sceneEl.addEventListener('loaded', boot);

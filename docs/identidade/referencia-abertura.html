@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Referência: animação de abertura e identidade visual (PrevQuedasRV)</title>
+<!--
+  REFERÊNCIA PARA O AGENTE DE CÓDIGO
+
+  O que é: proposta de roteiro para a animação de abertura do App do visitante (PWA), os tokens da
+  nova identidade visual e as restrições do código atual que afetam a implementação.
+  O que NÃO é: código para copiar para public/. As decisões em aberto (seção 8) passam antes pelo
+  /grill-with-docs. Os SVGs exportados do Figma (docs/identidade/figma/) são a fonte da verdade da
+  marca; o SVG do <template id="tpl-logo"> abaixo é a mesma geometria, reorganizada para animar.
+
+  Fonte única do roteiro: a constante LINHA no <script> no fim do arquivo. A tabela da seção 2, a
+  tira de quadros e a demonstração são geradas a partir dela.
+
+  As fontes vêm do Google Fonts só nesta página de documentação. No app elas precisam ser
+  self-hosted em public/ (offline, ADR 0001).
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== Tokens propostos (os mesmos da seção 4) ===== */
+:root {
+  --cor-floral-white: #FFFAF3;
+  --cor-dusk-blue: #3D4973;
+  --cor-neon-ice: #47E2E4;
+  --cor-amber: #ECA400;
+  --cor-texto-2: #484848;
+  --cor-cartao: #FFFFFF;
+  --cor-borda: rgb(61 73 115 / 0.15);
+
+  --fundo: var(--cor-floral-white);
+  --texto: var(--cor-dusk-blue);
+  --texto-apoio: var(--cor-texto-2);
+  --acao: var(--cor-dusk-blue);
+  --acao-texto: var(--cor-floral-white);
+  --interacao: var(--cor-neon-ice);
+  --destaque: var(--cor-amber);
+
+  --fonte-titulo: "Funnel Display", system-ui, sans-serif;
+  --fonte-texto: "Plus Jakarta Sans", system-ui, sans-serif;
+
+  --raio-cartao: 16px;
+  --raio-botao: 16px;
+  --borda: 1.5px solid var(--cor-borda);
+
+  --ease-saida: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-desenho: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* ===== Página de documentação ===== */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 400 16px/1.6 var(--fonte-texto);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration-color: var(--interacao); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+code, pre, kbd { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.86em; }
+code { background: rgb(61 73 115 / 0.07); padding: 0.1em 0.35em; border-radius: 5px; }
+.pagina { max-width: 1160px; margin: 0 auto; padding: 48px 28px 96px; }
+h1, h2, h3 { font-family: var(--fonte-titulo); line-height: 1.12; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(34px, 5vw, 54px); font-weight: 700; }
+h2 { font-size: 30px; font-weight: 700; margin-bottom: 6px; }
+h3 { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+.num { color: var(--cor-texto-2); font-weight: 500; margin-right: 8px; }
+p { margin: 0 0 14px; max-width: 72ch; }
+.apoio { color: var(--texto-apoio); }
+.pequeno { font-size: 14px; }
+section { padding-top: 64px; }
+.secao-intro { margin-bottom: 28px; }
+.chip { display: inline-block; font: 700 12px/1 var(--fonte-texto); letter-spacing: 0.06em; text-transform: uppercase; padding: 6px 9px; border-radius: 999px; background: var(--destaque); color: var(--texto); vertical-align: middle; }
+.chip.neutro { background: rgb(61 73 115 / 0.08); }
+
+.cabecalho { display: grid; gap: 28px; grid-template-columns: 1fr; padding-bottom: 8px; }
+.cabecalho .marca { width: min(420px, 100%); }
+.cabecalho .marca svg { width: 100%; height: auto; display: block; overflow: visible; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; color: var(--texto-apoio); font-size: 14px; }
+.indice { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.indice a { font-size: 14px; font-weight: 600; text-decoration: none; padding: 7px 12px; border: var(--borda); border-radius: 999px; background: var(--cor-cartao); }
+.indice a:hover { border-color: var(--interacao); }
+.uso { background: var(--cor-cartao); border: var(--borda); border-radius: var(--raio-cartao); padding: 20px 22px; }
+.uso ul { margin: 8px 0 0; padding-left: 20px; }
+.uso li { margin: 4px 0; }
+
+/* ===== Demonstração ===== */
+.demo { display: grid; grid-template-columns: 360px 1fr; gap: 40px; align-items: start; }
+@media (max-width: 900px) { .demo { grid-template-columns: 1fr; } }
+.fone {
+  width: 360px; height: 720px; position: relative; overflow: hidden;
+  border-radius: 36px; background: var(--fundo);
+  box-shadow: 0 0 0 10px var(--cor-dusk-blue), 0 30px 60px -20px rgb(61 73 115 / 0.45);
+  margin: 10px; cursor: pointer; user-select: none;
+}
+.splash-lockup { position: absolute; left: 30px; right: 30px; top: calc(50% - 46.8px); transform-origin: 50% 0; }
+.splash-lockup svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* Esboço da Tela de entrada com a identidade nova (não é decisão: ver pergunta 7) */
+.entrada { position: absolute; inset: 0; padding: 140px 26px 34px; display: flex; flex-direction: column; }
+.entrada[hidden] { display: none; }
+.entrada h4 { font: 600 26px/1.18 var(--fonte-titulo); margin: 6px 0 12px; }
+.entrada .sub { font-size: 15px; color: var(--texto-apoio); margin: 0 0 18px; }
+.entrada .dica { display: flex; gap: 10px; align-items: flex-start; background: var(--cor-cartao); border: var(--borda); border-radius: var(--raio-cartao); padding: 12px 14px; font-size: 13.5px; line-height: 1.45; color: var(--texto-apoio); }
+.entrada .dica i { flex: none; width: 10px; height: 10px; margin-top: 4px; border-radius: 3px; background: var(--destaque); transform: rotate(45deg); }
+.entrada .acoes { margin-top: auto; display: grid; gap: 10px; }
+.entrada .bt { font: 600 17px/1 var(--fonte-texto); padding: 19px 16px; border-radius: var(--raio-botao); border: 0; text-align: center; }
+.entrada .bt.primario { background: var(--acao); color: var(--acao-texto); }
+.entrada .bt.secundario { background: transparent; color: var(--texto); box-shadow: inset 0 0 0 1.5px var(--texto); }
+.entrada .bt.foco { box-shadow: 0 0 0 3px var(--fundo), 0 0 0 6px var(--interacao); }
+.entrada .engrenagem { position: absolute; top: 22px; right: 20px; width: 26px; height: 26px; color: var(--texto); }
+
+.painel { display: grid; gap: 22px; }
+.controles { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.bt-doc { font: 600 15px/1 var(--fonte-texto); padding: 12px 16px; border-radius: 12px; border: 0; background: var(--acao); color: var(--acao-texto); cursor: pointer; }
+.bt-doc.sec { background: var(--cor-cartao); color: var(--texto); box-shadow: inset 0 0 0 1.5px var(--cor-borda); }
+.bt-doc[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--texto); background: rgb(71 226 228 / 0.25); color: var(--texto); }
+.bt-doc:focus-visible, .indice a:focus-visible, input:focus-visible { outline: 3px solid var(--interacao); outline-offset: 2px; }
+.trilha { display: grid; gap: 8px; }
+.trilha input[type=range] { width: 100%; accent-color: var(--cor-dusk-blue); }
+.leitura { display: flex; justify-content: space-between; font-size: 14px; color: var(--texto-apoio); font-variant-numeric: tabular-nums; }
+.leitura strong { color: var(--texto); }
+.fases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.fase { border: var(--borda); border-radius: 12px; padding: 10px 12px; background: var(--cor-cartao); font-size: 13.5px; line-height: 1.4; transition: border-color .2s, box-shadow .2s; }
+.fase b { display: block; font-family: var(--fonte-titulo); font-size: 15px; margin-bottom: 2px; }
+.fase.ativa { border-color: var(--interacao); box-shadow: inset 0 0 0 1.5px var(--interacao); }
+.opcoes { display: grid; gap: 8px; font-size: 14.5px; }
+.opcoes label { display: flex; gap: 10px; align-items: center; cursor: pointer; }
+.opcoes input { width: 18px; height: 18px; accent-color: var(--cor-dusk-blue); }
+
+/* Tira de quadros */
+.tira { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 28px; }
+.quadro { background: var(--cor-cartao); border: var(--borda); border-radius: 12px; padding: 40px 14px 10px; overflow: hidden; }
+.quadro svg { width: 100%; height: auto; display: block; overflow: visible; }
+.quadro span { display: block; margin-top: 30px; font-size: 12.5px; color: var(--texto-apoio); font-variant-numeric: tabular-nums; }
+
+/* Tabelas */
+.tabela-wrap { overflow-x: auto; background: var(--cor-cartao); border: var(--borda); border-radius: var(--raio-cartao); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; vertical-align: top; padding: 11px 14px; border-bottom: 1px solid var(--cor-borda); }
+th { font: 600 13px/1.3 var(--fonte-texto); color: var(--texto-apoio); text-transform: uppercase; letter-spacing: 0.04em; background: rgb(61 73 115 / 0.035); }
+tr:last-child td { border-bottom: 0; }
+td code { white-space: nowrap; }
+.t-fase { font-family: var(--fonte-titulo); font-weight: 600; white-space: nowrap; }
+
+/* Anatomia */
+.anatomia { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+@media (max-width: 900px) { .anatomia { grid-template-columns: 1fr; } }
+.palco { background: var(--cor-cartao); border: var(--borda); border-radius: var(--raio-cartao); padding: 44px 30px; }
+.palco svg { width: 100%; height: auto; display: block; overflow: visible; }
+.palco svg [data-parte] { transition: opacity .18s; }
+.palco svg.tem-foco [data-parte]:not(.foco) { opacity: 0.12; }
+.linha-parte { cursor: default; }
+.linha-parte:hover, .linha-parte:focus-within { background: rgb(71 226 228 / 0.14); }
+.amostra { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08); }
+
+/* Cores */
+.proporcao { display: flex; height: 92px; border-radius: var(--raio-cartao); overflow: hidden; border: var(--borda); margin: 6px 0 18px; }
+.proporcao div { display: flex; align-items: flex-end; padding: 10px 12px; font: 700 18px/1 var(--fonte-titulo); }
+.cores { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+.cor { background: var(--cor-cartao); border: var(--borda); border-radius: var(--raio-cartao); overflow: hidden; }
+.cor .bloco { height: 64px; }
+.cor .info { padding: 12px 14px 14px; font-size: 14px; line-height: 1.45; }
+.cor .info b { font-family: var(--fonte-titulo); font-size: 16px; display: block; }
+.cor .hex { font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: var(--texto-apoio); }
+
+.codigo { position: relative; }
+.codigo pre { margin: 0; background: var(--cor-cartao); border: var(--borda); border-radius: var(--raio-cartao); padding: 18px 20px; overflow-x: auto; line-height: 1.55; }
+.codigo .bt-doc { position: absolute; top: 10px; right: 10px; padding: 8px 12px; font-size: 13px; }
+.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 800px) { .duas { grid-template-columns: 1fr; } }
+.tipo { background: var(--cor-cartao); border: var(--borda); border-radius: var(--raio-cartao); padding: 20px 22px; }
+.tipo .amostra-tit { font: 700 34px/1.05 var(--fonte-titulo); margin: 6px 0 10px; }
+.tipo .amostra-txt { font: 400 17px/1.5 var(--fonte-texto); color: var(--texto-apoio); margin: 6px 0 10px; }
+
+.regras { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.regra { background: var(--cor-cartao); border: var(--borda); border-radius: var(--raio-cartao); padding: 16px 18px; font-size: 14.5px; line-height: 1.5; }
+.regra .exemplo { height: 54px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; font: 600 16px/1 var(--fonte-texto); }
+.regra.nao { border-color: rgb(194 65 12 / 0.35); }
+.regra .rot { font: 700 12px/1 var(--fonte-texto); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 6px; display: block; }
+.regra.sim .rot { color: #0b7a55; }
+.regra.nao .rot { color: #b23a0b; }
+
+.restricoes { counter-reset: r; display: grid; gap: 12px; padding: 0; margin: 0; list-style: none; }
+.restricoes li { counter-increment: r; background: var(--cor-cartao); border: var(--borda); border-radius: var(--raio-cartao); padding: 16px 18px 16px 62px; position: relative; font-size: 15px; line-height: 1.55; }
+.restricoes li::before { content: counter(r); position: absolute; left: 18px; top: 14px; width: 30px; height: 30px; border-radius: 9px; background: var(--texto); color: var(--fundo); font: 700 15px/30px var(--fonte-titulo); text-align: center; }
+.restricoes b { font-family: var(--fonte-titulo); font-size: 16.5px; }
+.arvore { background: var(--cor-cartao); border: var(--borda); border-radius: var(--raio-cartao); padding: 20px 22px; overflow-x: auto; line-height: 1.6; margin: 0; }
+.arvore .c { color: var(--texto-apoio); }
+.arvore .novo { background: rgb(71 226 228 / 0.28); border-radius: 4px; padding: 0 3px; }
+.perguntas { display: grid; gap: 10px; padding-left: 22px; }
+.perguntas li { padding-left: 4px; }
+.perguntas li::marker { font-family: var(--fonte-titulo); font-weight: 700; }
+.rodape { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--cor-borda); font-size: 13.5px; color: var(--texto-apoio); }
+
+/* ===== Logo: origens de transformação (valem para o app também) =====
+   transform-box: view-box usa o viewBox do <svg> aninhado mais próximo (coordenadas do arquivo de origem). */
+.logo-svg [data-grupo="simbolo-pos"] { transform-box: view-box; transform-origin: 250.66px 262.30px; }
+.logo-svg [data-parte="arco"] { transform-box: view-box; transform-origin: 605.34px 472.94px; }
+.logo-svg [data-parte="marcador"] { transform-box: view-box; transform-origin: 921.89px 1195.24px; }
+.logo-svg [data-parte="tag-v"], .logo-svg [data-parte="tag-r"] { transform-box: fill-box; transform-origin: center; }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<!--
+  =====================================================================================
+  LOGO COMPLETO, MONTADO A PARTIR DAS TRÊS PARTES (mesma geometria de logo.svg, 1760 × 549)
+
+  logo.svg = logo 3.svg (símbolo)  × 0,38802, em (0, 0)
+           + logo_text.svg (texto) × 1,29204, em (564,842; 175,134)
+           + logo_vrtag.svg (tag)  × 1,29204, em (1400,63; 174,098)
+
+  Cada parte fica num <svg> aninhado com o viewBox do arquivo de origem: as coordenadas
+  dentro dele são as do arquivo do Figma, e as origens de transformação (CSS acima) também.
+
+  Única mudança de geometria: o traço ciano, que no Figma é um polígono
+    M703.577 0L825.814 122.265L122.237 826.001L0 703.736Z
+  virou uma <line> com stroke-width 172,88 e pontas retas (butt). O desenho é idêntico e
+  permite "desenhar" o traço animando stroke-dashoffset (comprimento 995,18).
+  =====================================================================================
+-->
+<template id="tpl-logo">
+<svg class="logo-svg" viewBox="0 0 1760 549" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="previne quedas VR">
+  <!-- 1. SÍMBOLO (logo 3.svg, 1292 × 1352) -->
+  <g data-grupo="simbolo-pos">
+    <svg data-grupo="simbolo" x="0" y="0" width="501.32" height="524.60" viewBox="0 0 1292 1352" overflow="visible">
+      <path data-parte="arco" fill="#3D4973" d="M888.607 191.052C960.492 263.321 1004.92 362.938 1004.92 472.937L1004.89 478.102C1002.12 696.456 824.298 872.612 605.337 872.612L600.172 872.58C492.246 871.213 394.633 827.046 323.512 756.271L445.917 633.839C486.844 674.408 543.164 699.468 605.337 699.468C730.418 699.467 831.816 598.046 831.817 472.937C831.817 410.75 806.762 354.417 766.202 313.481L888.607 191.052Z"/>
+      <path data-parte="corpo" fill="#3D4973" d="M492.84 1096.31C493.097 994.36 532.103 892.491 609.868 814.708L613.543 811.078C769.863 658.635 1020.14 659.845 1174.97 814.708L1178.6 818.383C1253.95 895.685 1291.75 995.958 1292 1096.31H1118.89C1118.64 1038.67 1096.53 981.114 1052.56 937.139C964.117 848.675 820.718 848.674 732.272 937.139C688.308 981.114 666.202 1038.67 665.944 1096.31L492.84 1096.31Z"/>
+      <path data-parte="cabeca" fill="#3D4973" d="M739.467 529.208C739.467 573.833 703.299 610.009 658.684 610.009C614.069 610.009 577.901 573.833 577.901 529.208C577.901 484.582 614.069 448.406 658.684 448.406C703.299 448.406 739.467 484.582 739.467 529.208Z"/>
+      <path data-parte="marcador" fill="#ECA400" d="M766.364 1158.68L890.889 1038.48L1077.41 1231.8L952.887 1352L766.364 1158.68Z"/>
+      <line data-parte="traco" x1="764.70" y1="61.13" x2="61.12" y2="764.87" stroke="#47E2E4" stroke-width="172.88" stroke-linecap="butt" stroke-dasharray="995.18" stroke-dashoffset="0"/>
+    </svg>
+  </g>
+
+  <!-- 2. TEXTO (logo_text.svg, 597 × 290): "previne" e "quedas" em linhas separadas, cada uma com sua máscara -->
+  <svg data-grupo="texto" x="564.842" y="175.134" width="771.35" height="374.69" viewBox="0 0 597 290" overflow="visible">
+    <defs>
+      <clipPath id="clip-previne"><rect x="-20" y="-40" width="640" height="192"/></clipPath>
+      <clipPath id="clip-quedas"><rect x="-20" y="135" width="640" height="175"/></clipPath>
+    </defs>
+    <g clip-path="url(#clip-previne)">
+      <g data-parte="texto-previne" fill="#3D4973">
+        <path d="M11.3297 149.358V55.9575H0V33.2982H23.212V46.8385H29.015C31.9626 42.0487 35.8773 38.3182 40.7592 35.647C45.7332 32.9758 51.7204 31.6402 58.7208 31.6402C67.2872 31.6402 74.5179 33.4363 80.413 37.0287C86.3081 40.621 90.7755 45.6411 93.8152 52.0888C96.8549 58.5366 98.3747 66.0897 98.3747 74.7482C98.3747 83.4066 96.9009 91.0058 93.9533 97.5457C91.0058 103.993 86.7226 109.014 81.1038 112.606C75.4851 116.106 68.6688 117.856 60.6552 117.856C54.5758 117.856 49.3716 116.751 45.0423 114.54C40.7131 112.237 37.305 109.014 34.818 104.869H34.2653V149.358H11.3297ZM54.4377 97.9602C61.4381 97.9602 66.6885 95.8877 70.1887 91.7427C73.6889 87.5977 75.439 81.9328 75.439 74.7482C75.439 67.5635 73.6889 61.8987 70.1887 57.7537C66.6885 53.6087 61.4381 51.5362 54.4377 51.5362C48.2662 51.5362 43.3383 53.2863 39.6538 56.7865C36.0615 60.1946 34.2653 64.9383 34.2653 71.0177V78.4787C34.2653 84.558 36.0615 89.3478 39.6538 92.848C43.3383 96.2561 48.2662 97.9602 54.4377 97.9602Z"/>
+        <path d="M119.275 116.198V55.9575H107.945V33.2982H131.157V49.6018H136.96C139.171 43.7988 142.671 39.4696 147.461 36.6142C152.25 33.7587 157.639 32.331 163.626 32.331H170.673V52.227H162.659C155.474 52.227 150.178 54.2534 146.77 58.3063C143.454 62.3592 141.796 67.7017 141.796 74.3337V116.198H119.275Z"/>
+        <path d="M218.476 117.856C209.541 117.856 201.758 116.106 195.126 112.606C188.494 109.014 183.382 103.993 179.789 97.5457C176.197 91.0058 174.401 83.3145 174.401 74.4718C174.401 65.6292 176.151 58.03 179.651 51.6743C183.151 45.2266 188.125 40.2986 194.573 36.8905C201.113 33.3903 208.804 31.6402 217.647 31.6402C226.306 31.6402 233.72 33.2982 239.892 36.6142C246.155 39.9302 250.945 44.6739 254.261 50.8453C257.577 57.0168 259.235 64.3857 259.235 72.952V80.6893H196.369C197.291 86.8608 199.639 91.5584 203.416 94.7823C207.192 98.0062 212.166 99.6182 218.338 99.6182C223.22 99.6182 227.088 98.7892 229.944 97.1312C232.799 95.4732 234.826 92.9401 236.023 89.532H258.959C257.117 98.3747 252.649 105.329 245.557 110.395C238.464 115.369 229.437 117.856 218.476 117.856ZM196.922 65.491H237.267C236.53 60.2407 234.503 56.3259 231.187 53.7468C227.871 51.0756 223.404 49.74 217.785 49.74C212.166 49.74 207.561 51.0756 203.969 53.7468C200.468 56.4181 198.12 60.3328 196.922 65.491Z"/>
+        <path d="M297.337 116.198L261.828 33.2982H286.007L309.219 89.6702H309.772L332.293 33.2982H356.058L320.549 116.198H297.337Z"/>
+        <path d="M366.386 116.198V33.2982H389.321V116.198H366.386ZM377.853 25.1463C374.353 25.1463 371.36 23.9489 368.873 21.554C366.478 19.067 365.28 16.0734 365.28 12.5732C365.28 9.07294 366.478 6.12538 368.873 3.7305C371.36 1.2435 374.353 0 377.853 0C381.354 0 384.301 1.2435 386.696 3.7305C389.183 6.12538 390.427 9.07294 390.427 12.5732C390.427 16.0734 389.183 19.067 386.696 21.554C384.301 23.9489 381.354 25.1463 377.853 25.1463Z"/>
+        <path d="M413.848 116.198V55.9575H402.518V33.2982H425.73V46.8385H431.533C434.757 42.0487 438.81 38.3643 443.692 35.7852C448.574 33.1139 454.653 31.7783 461.93 31.7783C473.444 31.7783 482.333 34.9562 488.596 41.3118C494.952 47.5754 498.13 56.0036 498.13 66.5963V116.198H475.194V70.8795C475.194 64.8002 473.536 60.1946 470.22 57.0628C466.996 53.8389 462.252 52.227 455.989 52.227C449.725 52.227 444.936 53.8389 441.62 57.0628C438.396 60.1946 436.784 64.8002 436.784 70.8795V116.198H413.848Z"/>
+        <path d="M555.257 117.856C546.323 117.856 538.539 116.106 531.907 112.606C525.275 109.014 520.163 103.993 516.571 97.5457C512.978 91.0058 511.182 83.3145 511.182 74.4718C511.182 65.6292 512.932 58.03 516.432 51.6743C519.933 45.2266 524.907 40.2986 531.354 36.8905C537.894 33.3903 545.586 31.6402 554.428 31.6402C563.087 31.6402 570.502 33.2982 576.673 36.6142C582.937 39.9302 587.727 44.6739 591.043 50.8453C594.359 57.0168 596.017 64.3857 596.017 72.952V80.6893H533.151C534.072 86.8608 536.421 91.5584 540.197 94.7823C543.974 98.0062 548.948 99.6182 555.119 99.6182C560.001 99.6182 563.87 98.7892 566.725 97.1312C569.581 95.4732 571.607 92.9401 572.805 89.532H595.74C593.898 98.3747 589.431 105.329 582.338 110.395C575.245 115.369 566.219 117.856 555.257 117.856ZM533.703 65.491H574.048C573.311 60.2407 571.285 56.3259 567.969 53.7468C564.653 51.0756 560.185 49.74 554.567 49.74C548.948 49.74 544.342 51.0756 540.75 53.7468C537.25 56.4181 534.901 60.3328 533.703 65.491Z"/>
+      </g>
+    </g>
+    <g clip-path="url(#clip-quedas)">
+      <g data-parte="texto-quedas" fill="#3D4973">
+        <path d="M64.9384 289.358V244.869H64.3858C61.9909 249.014 58.5828 252.237 54.1614 254.54C49.8322 256.751 44.6279 257.856 38.5486 257.856C30.627 257.856 23.8108 256.106 18.0999 252.606C12.4812 249.014 8.19799 243.993 5.25044 237.546C2.30288 231.006 0.829102 223.407 0.829102 214.748C0.829102 206.09 2.34894 198.537 5.3886 192.089C8.42827 185.641 12.8957 180.621 18.7908 177.029C24.778 173.436 32.0087 171.64 40.4829 171.64C47.4834 171.64 53.4246 172.976 58.3064 175.647C63.2804 178.318 67.2412 182.049 70.1888 186.839H75.9918V173.298H99.2038V195.958H87.8741V289.358H64.9384ZM44.7661 237.96C50.9376 237.96 55.8194 236.256 59.4118 232.848C63.0962 229.348 64.9384 224.558 64.9384 218.479V211.018C64.9384 204.938 63.0962 200.195 59.4118 196.787C55.8194 193.286 50.9376 191.536 44.7661 191.536C37.7657 191.536 32.5153 193.609 29.0151 197.754C25.5149 201.899 23.7648 207.564 23.7648 214.748C23.7648 221.933 25.5149 227.598 29.0151 231.743C32.5153 235.888 37.7657 237.96 44.7661 237.96Z"/>
+        <path d="M147.184 257.718C135.67 257.718 126.828 254.678 120.656 248.599C114.485 242.52 111.399 234.23 111.399 223.729V173.298H134.335V219.308C134.335 225.295 135.855 229.808 138.894 232.848C142.026 235.796 146.678 237.269 152.849 237.269C159.205 237.269 164.087 235.657 167.495 232.434C170.995 229.21 172.745 224.604 172.745 218.617V173.298H195.681V233.539H207.01V256.198H183.798V242.658H177.995C174.679 247.54 170.627 251.27 165.837 253.849C161.139 256.428 154.922 257.718 147.184 257.718Z"/>
+        <path d="M259.44 257.856C250.506 257.856 242.722 256.106 236.09 252.606C229.458 249.014 224.346 243.993 220.754 237.546C217.161 231.006 215.365 223.315 215.365 214.472C215.365 205.629 217.115 198.03 220.616 191.674C224.116 185.227 229.09 180.299 235.538 176.891C242.077 173.39 249.769 171.64 258.611 171.64C267.27 171.64 274.685 173.298 280.856 176.614C287.12 179.93 291.91 184.674 295.226 190.845C298.542 197.017 300.2 204.386 300.2 212.952V220.689H237.334C238.255 226.861 240.604 231.558 244.38 234.782C248.157 238.006 253.131 239.618 259.302 239.618C264.184 239.618 268.053 238.789 270.908 237.131C273.764 235.473 275.79 232.94 276.988 229.532H299.923C298.081 238.375 293.614 245.329 286.521 250.395C279.429 255.369 270.402 257.856 259.44 257.856ZM237.886 205.491H278.231C277.494 200.241 275.468 196.326 272.152 193.747C268.836 191.076 264.368 189.74 258.75 189.74C253.131 189.74 248.525 191.076 244.933 193.747C241.433 196.418 239.084 200.333 237.886 205.491Z"/>
+        <path d="M348.929 257.856C340.455 257.856 333.224 256.06 327.237 252.468C321.342 248.875 316.875 243.855 313.835 237.408C310.795 230.868 309.275 223.315 309.275 214.748C309.275 206.09 310.749 198.537 313.697 192.089C316.644 185.549 320.927 180.529 326.546 177.029C332.257 173.436 339.073 171.64 346.995 171.64C353.074 171.64 358.279 172.792 362.608 175.094C367.029 177.305 370.437 180.483 372.832 184.628H373.385V140.138H396.32V233.539H407.65V256.198H384.438V242.658H378.635C375.688 247.448 371.727 251.178 366.753 253.849C361.871 256.521 355.93 257.856 348.929 257.856ZM353.212 237.96C359.384 237.96 364.266 236.256 367.858 232.848C371.543 229.348 373.385 224.558 373.385 218.479V211.018C373.385 204.938 371.543 200.195 367.858 196.787C364.266 193.286 359.384 191.536 353.212 191.536C346.212 191.536 340.962 193.609 337.461 197.754C333.961 201.899 332.211 207.564 332.211 214.748C332.211 221.933 333.961 227.598 337.461 231.743C340.962 235.888 346.212 237.96 353.212 237.96Z"/>
+        <path d="M447.341 257.718C437.577 257.718 429.932 255.369 424.405 250.672C418.878 245.882 416.115 239.618 416.115 231.881C416.115 223.683 418.97 217.373 424.681 212.952C430.392 208.531 438.59 206.32 449.275 206.32H473.04V203.142C473.04 194.207 467.697 189.74 457.012 189.74C447.709 189.74 442.09 192.964 440.156 199.412H417.358C419.201 190.293 423.484 183.384 430.208 178.687C436.932 173.989 445.867 171.64 457.012 171.64C469.355 171.64 478.751 174.404 485.198 179.93C491.738 185.457 495.008 193.517 495.008 204.109V233.539H505.785V256.198H482.573V242.658H476.77C473.915 247.448 470.092 251.178 465.302 253.849C460.513 256.428 454.525 257.718 447.341 257.718ZM450.795 240.309C455.124 240.309 458.947 239.526 462.263 237.96C465.579 236.394 468.204 234.322 470.138 231.743C472.072 229.071 473.04 226.078 473.04 222.762V221.518H450.38C442.09 221.518 437.945 224.604 437.945 230.776C437.945 233.815 439.097 236.164 441.399 237.822C443.702 239.48 446.834 240.309 450.795 240.309Z"/>
+        <path d="M554.994 257.856C542.835 257.856 533.21 255.323 526.117 250.257C519.117 245.099 515.34 237.914 514.788 228.703H536.894C537.631 232.664 539.519 235.611 542.559 237.546C545.691 239.48 550.158 240.447 555.961 240.447C565.449 240.447 570.192 237.822 570.192 232.572C570.192 230.453 569.456 228.795 567.982 227.598C566.6 226.308 564.251 225.341 560.935 224.696L542.421 221.104C525.841 217.88 517.551 210.097 517.551 197.754C517.551 189.832 520.729 183.523 527.084 178.825C533.44 174.035 542.237 171.64 553.474 171.64C564.62 171.64 573.462 174.081 580.002 178.963C586.542 183.845 590.134 190.661 590.779 199.412H568.673C567.659 195.543 565.863 192.734 563.284 190.984C560.705 189.233 556.974 188.358 552.093 188.358C547.855 188.358 544.632 189.003 542.421 190.293C540.21 191.49 539.105 193.332 539.105 195.819C539.105 197.569 539.796 199.043 541.177 200.241C542.559 201.438 544.678 202.313 547.533 202.866L566.462 206.458C575.12 208.208 581.476 211.018 585.529 214.886C589.582 218.755 591.608 224.005 591.608 230.637C591.608 239.204 588.43 245.882 582.075 250.672C575.811 255.461 566.784 257.856 554.994 257.856Z"/>
+      </g>
+    </g>
+  </svg>
+
+  <!-- 3. TAG VR (logo_vrtag.svg, 279 × 120) -->
+  <svg data-grupo="tag" x="1400.63" y="174.098" width="360.48" height="155.04" viewBox="0 0 279 120" overflow="visible">
+    <path data-parte="tag-parentese-esq" fill="#ECA400" d="M66.25 24.8447H59.627C40.4172 24.8447 24.8447 40.4172 24.8447 59.627C24.8448 78.8367 40.4172 94.4092 59.627 94.4092H66.25V119.254H59.627L58.8564 119.249C26.537 118.84 0.414226 92.7169 0.00488281 60.3975L0 59.627C0 26.9531 26.2805 0.417404 58.8564 0.00488281L59.627 0H66.25V24.8447Z"/>
+    <path data-parte="tag-v" fill="#3D4973" d="M102.74 95.0001L77.9353 32.0175H94.0309L111.293 78.2047H111.682L128.71 32.0175H144.495L119.69 95.0001H102.74Z"/>
+    <path data-parte="tag-r" fill="#3D4973" d="M151.654 95.0001V32.0175H185.09C191.88 32.0175 197.194 33.5467 201.03 36.6051C204.917 39.6636 206.861 43.8365 206.861 49.1239C206.861 52.6488 206.006 55.6295 204.295 58.0659C202.637 60.4504 200.356 62.0833 197.453 62.9645V63.2755C200.459 63.2755 202.766 64.1049 204.373 65.7637C206.032 67.3707 206.861 69.8071 206.861 73.0728V95.0001H192.243V71.6732H166.273V95.0001H151.654ZM166.273 58.9212H184.156C186.852 58.9212 188.926 58.2991 190.377 57.055C191.828 55.8109 192.554 54.0744 192.554 51.8454C192.554 49.5645 191.828 47.828 190.377 46.6357C188.926 45.3916 186.852 44.7695 184.156 44.7695H166.273V58.9212Z"/>
+    <path data-parte="tag-parentese-dir" fill="#ECA400" d="M220.7 0.0361328C252.673 1.12629 278.259 27.3883 278.259 59.627L278.254 60.3975C277.85 92.2831 252.418 118.135 220.7 119.217V94.3457C238.947 93.2753 253.414 78.1421 253.414 59.627C253.414 41.1118 238.947 25.9776 220.7 24.9072V0.0361328Z"/>
+  </svg>
+</svg>
+</template>
+
+<main class="pagina">
+
+  <header class="cabecalho">
+    <div class="marca" data-logo="estatico" aria-hidden="true"></div>
+    <div>
+      <h1>Animação de abertura<br>e identidade visual</h1>
+      <p class="apoio" style="margin-top:14px">Referência para o agente de código do PrevQuedasRV. O roteiro é uma proposta: as decisões em aberto (seção 8) passam antes pelo <code>/grill-with-docs</code>.</p>
+      <div class="meta"><span class="chip">Proposta · v0.1</span><span>13 dez 2026</span><span>Fonte da marca: Figma, exportado para <code>docs/identidade/figma/</code></span></div>
+    </div>
+    <nav class="indice" aria-label="Seções">
+      <a href="#demo">1 · Demonstração</a><a href="#roteiro">2 · Roteiro</a><a href="#anatomia">3 · Anatomia</a><a href="#tokens">4 · Tokens</a><a href="#regras">5 · Regras</a><a href="#codigo">6 · Restrições do código</a><a href="#arquivos">7 · Arquivos</a><a href="#perguntas">8 · Perguntas</a>
+    </nav>
+    <div class="uso">
+      <h3>Como usar este arquivo</h3>
+      <ul>
+        <li><b>Movimento:</b> a constante <code>LINHA</code> (no fim do arquivo) define cada passo: parte, início, duração, easing e keyframes no formato da Web Animations API. Ela pode ser portada para <code>element.animate()</code> ou para <code>@keyframes</code>.</li>
+        <li><b>Geometria:</b> o <code>&lt;template id="tpl-logo"&gt;</code> tem o logo completo com cada parte marcada por <code>data-parte</code>. As coordenadas são as dos SVGs do Figma (veja o comentário acima dele).</li>
+        <li><b>Visual:</b> os tokens da seção 4 vêm do Figma (<i>Proporção de cores</i>, <i>Tipografia</i>, <i>Exemplo de tela — Início</i>). Medidas marcadas como estimadas devem ser conferidas no Figma.</li>
+        <li><b>Não</b> copie esta página para <code>public/</code>: tudo que está lá entra no pré-cache do Aplicativo instalado (seção 6, item 4).</li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- ================================================================ 1 -->
+  <section id="demo">
+    <div class="secao-intro">
+      <h2><span class="num">1</span>Demonstração</h2>
+      <p class="apoio">Celular de 360 × 720. Toque na tela do celular para pular, como o Visitante faria. A barra de tempo permite parar em qualquer quadro.</p>
+    </div>
+    <div class="demo">
+      <div class="fone" id="fone" role="button" tabindex="0" aria-label="Tela do celular: toque para pular a abertura">
+        <div class="entrada" id="entrada">
+          <svg class="engrenagem entrada-item" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          <h4 class="entrada-item">Realidade virtual para prevenção de quedas em casa</h4>
+          <p class="sub entrada-item">Veja os riscos de cada cômodo e como evitá-los.</p>
+          <div class="dica entrada-item"><i></i><span>Olhe para um objeto por 1 segundo, ou toque na tela, para selecionar.</span></div>
+          <div class="acoes">
+            <div class="bt primario foco entrada-item">Usar com óculos (Cardboard)</div>
+            <div class="bt secundario entrada-item">Ver sem óculos</div>
+          </div>
+        </div>
+        <div class="splash-lockup" id="lockup-demo" data-logo="demo" aria-hidden="true"></div>
+      </div>
+
+      <div class="painel">
+        <div class="controles">
+          <button class="bt-doc" id="bt-play" type="button">▶ Reproduzir de novo</button>
+          <button class="bt-doc sec" type="button" data-vel="1" aria-pressed="true">1×</button>
+          <button class="bt-doc sec" type="button" data-vel="0.5" aria-pressed="false">0,5×</button>
+          <button class="bt-doc sec" type="button" data-vel="0.25" aria-pressed="false">0,25×</button>
+        </div>
+        <div class="trilha">
+          <input id="trilha" type="range" min="0" max="4300" step="10" value="0" aria-label="Tempo da animação">
+          <div class="leitura"><span>t = <strong id="t-atual">0</strong> ms</span><span id="t-parte">—</span><span>total <strong id="t-total">0</strong> ms</span></div>
+        </div>
+        <div class="fases" id="fases">
+          <div class="fase" data-fase="1"><b>1 · Queda e amparo</b>0 – 1,6 s · o símbolo se monta no centro da tela, onde estava o ícone da splash nativa.</div>
+          <div class="fase" data-fase="2"><b>2 · Assinatura</b>1,6 – 2,8 s · o símbolo vai para a esquerda; o texto e a tag VR entram.</div>
+          <div class="fase" data-fase="3"><b>3 · Passagem</b>3,4 – 4,5 s · o logo sobe para o topo e a Tela de entrada aparece.</div>
+        </div>
+        <div class="opcoes">
+          <label><input type="checkbox" id="op-passagem" checked> Mostrar a passagem para a Tela de entrada (fase 3)</label>
+          <label><input type="checkbox" id="op-reduzido"> Simular <code>prefers-reduced-motion: reduce</code> (sem deslocamento, só fade)</label>
+        </div>
+        <p class="apoio pequeno">A Tela de entrada no celular é só um esboço, para mostrar onde a abertura termina. O desenho final dela é decidido no grill e na <code>/impeccable</code>.</p>
+      </div>
+    </div>
+    <div class="tira" id="tira" aria-label="Quadros-chave"></div>
+  </section>
+
+  <!-- ================================================================ 2 -->
+  <section id="roteiro">
+    <div class="secao-intro">
+      <h2><span class="num">2</span>Roteiro</h2>
+      <p class="apoio">Narrativa proposta: <b>a queda vira cuidado.</b> O traço ciano cai na diagonal, a cabeça vem junto, o arco gira e ampara, a base se levanta e o marcador âmbar (o risco identificado) aparece por último. Depois vem a assinatura. Os significados são uma leitura nossa do símbolo; confirme com quem desenhou a marca.</p>
+    </div>
+    <div class="tabela-wrap">
+      <table>
+        <thead><tr><th>Fase</th><th>Parte (<code>data-parte</code>)</th><th>Início</th><th>Duração</th><th>Easing</th><th>O que acontece</th><th>Intenção</th></tr></thead>
+        <tbody id="tabela-roteiro"></tbody>
+      </table>
+    </div>
+    <div class="duas" style="margin-top:18px">
+      <div class="tipo">
+        <h3>Movimento reduzido</h3>
+        <p class="pequeno" style="margin:0">Com <code>prefers-reduced-motion: reduce</code>, o logo completo aparece já na posição final, com fade de 250 ms. A Tela de entrada entra com fade, sem deslocamento. Total: ~0,6 s. Nada pisca nem gira.</p>
+      </div>
+      <div class="tipo">
+        <h3>Pular</h3>
+        <p class="pequeno" style="margin:0">Um toque em qualquer ponto leva todas as animações ao fim (<code>animation.finish()</code>). O toque precisa ser consumido pela abertura e não pode chegar aos botões da Tela de entrada por baixo. Esses botões são o gesto que libera áudio, tela cheia e giroscópio.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================ 3 -->
+  <section id="anatomia">
+    <div class="secao-intro">
+      <h2><span class="num">3</span>Anatomia do logo</h2>
+      <p class="apoio">Passe o mouse numa linha da tabela para destacar a parte. Os nomes das partes são propostas para o glossário de código. Se o grill escolher outros, troque aqui e no <code>tpl-logo</code>.</p>
+    </div>
+    <div class="anatomia">
+      <div class="palco" data-logo="anatomia"></div>
+      <div class="tabela-wrap">
+        <table>
+          <thead><tr><th>Parte</th><th>Arquivo de origem</th><th>Leitura</th></tr></thead>
+          <tbody id="tabela-partes">
+            <tr class="linha-parte" data-alvo="traco"><td><span class="amostra" style="background:#47E2E4"></span><code>traco</code></td><td>logo 3.svg</td><td>Trajetória da queda / olhar na RV</td></tr>
+            <tr class="linha-parte" data-alvo="cabeca"><td><span class="amostra" style="background:#3D4973"></span><code>cabeca</code></td><td>logo 3.svg</td><td>A pessoa</td></tr>
+            <tr class="linha-parte" data-alvo="arco"><td><span class="amostra" style="background:#3D4973"></span><code>arco</code></td><td>logo 3.svg</td><td>Amparo, proteção</td></tr>
+            <tr class="linha-parte" data-alvo="corpo"><td><span class="amostra" style="background:#3D4973"></span><code>corpo</code></td><td>logo 3.svg</td><td>Base, a pessoa de pé</td></tr>
+            <tr class="linha-parte" data-alvo="marcador"><td><span class="amostra" style="background:#ECA400"></span><code>marcador</code></td><td>logo 3.svg</td><td>O risco identificado</td></tr>
+            <tr class="linha-parte" data-alvo="texto-previne"><td><span class="amostra" style="background:#3D4973"></span><code>texto-previne</code></td><td>logo_text.svg (7 paths)</td><td>“previne”</td></tr>
+            <tr class="linha-parte" data-alvo="texto-quedas"><td><span class="amostra" style="background:#3D4973"></span><code>texto-quedas</code></td><td>logo_text.svg (6 paths)</td><td>“quedas”</td></tr>
+            <tr class="linha-parte" data-alvo="tag-parentese-esq tag-parentese-dir"><td><span class="amostra" style="background:#ECA400"></span><code>tag-parentese-*</code></td><td>logo_vrtag.svg</td><td>Moldura da tag</td></tr>
+            <tr class="linha-parte" data-alvo="tag-v tag-r"><td><span class="amostra" style="background:#3D4973"></span><code>tag-v</code>, <code>tag-r</code></td><td>logo_vrtag.svg</td><td>“VR”</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="tabela-wrap" style="margin-top:18px">
+      <table>
+        <thead><tr><th>Grupo</th><th>Posição em logo.svg (1760 × 549)</th><th>Escala</th><th>viewBox interno</th><th>Origem de transformação usada</th></tr></thead>
+        <tbody>
+          <tr><td><code>simbolo</code></td><td>x 0 · y 0 · 501,32 × 524,60</td><td>0,38802</td><td><code>0 0 1292 1352</code></td><td><code>arco</code>: centro do anel (605,34; 472,94) · <code>marcador</code>: centro (921,89; 1195,24)</td></tr>
+          <tr><td><code>simbolo-pos</code></td><td>envolve o símbolo</td><td>—</td><td>usa o do logo</td><td>centro do símbolo (250,66; 262,30), para centralizá-lo na fase 1</td></tr>
+          <tr><td><code>texto</code></td><td>x 564,842 · y 175,134 · 771,35 × 374,69</td><td>1,29204</td><td><code>0 0 597 290</code></td><td>Máscaras: “previne” y −40…152, “quedas” y 135…310</td></tr>
+          <tr><td><code>tag</code></td><td>x 1400,63 · y 174,098 · 360,48 × 155,04</td><td>1,29204</td><td><code>0 0 279 120</code></td><td><code>fill-box</code>, centro de cada letra</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================================================================ 4 -->
+  <section id="tokens">
+    <div class="secao-intro">
+      <h2><span class="num">4</span>Tokens</h2>
+      <p class="apoio">Proporção de cores do Figma: <b>60 · 25 · 10 · 5</b>, o quanto cada cor aparece numa tela.</p>
+    </div>
+    <div class="proporcao" aria-hidden="true">
+      <div style="flex:60;background:#FFFAF3">60%</div>
+      <div style="flex:25;background:#3D4973;color:#FFFAF3">25%</div>
+      <div style="flex:10;background:#47E2E4">10%</div>
+      <div style="flex:5;background:#ECA400;font-size:14px;padding:10px 6px">5%</div>
+    </div>
+    <div class="cores">
+      <div class="cor"><div class="bloco" style="background:#FFFAF3;border-bottom:var(--borda)"></div><div class="info"><b>Floral White · 60%</b><span class="hex">#FFFAF3</span><br>Fundos, áreas de respiro e cartões. É a base de toda tela e o <code>background_color</code> do manifest.</div></div>
+      <div class="cor"><div class="bloco" style="background:#3D4973"></div><div class="info"><b>Dusk Blue · 25%</b><span class="hex">#3D4973</span><br>Textos, títulos, ícones e botão principal. Contraste de 8,4:1 sobre Floral White.</div></div>
+      <div class="cor"><div class="bloco" style="background:#47E2E4"></div><div class="info"><b>Neon Ice · 10%</b><span class="hex">#47E2E4</span><br>Estados interativos, seleção, progresso e a mira da RV. Nunca como texto sobre fundo claro (1,5:1).</div></div>
+      <div class="cor"><div class="bloco" style="background:#ECA400"></div><div class="info"><b>Amber · 5%</b><span class="hex">#ECA400</span><br>Destaques pontuais, dicas e conquistas. Texto em Dusk Blue sobre ele só grande ou em negrito (4,1:1).</div></div>
+      <div class="cor"><div class="bloco" style="background:#484848"></div><div class="info"><b>Texto de apoio</b><span class="hex">#484848</span><br>Subtítulos e textos secundários, do <i>Exemplo de tela — Início</i>. 8,8:1.</div></div>
+    </div>
+
+    <div class="duas" style="margin-top:18px">
+      <div class="tipo">
+        <span class="chip neutro">Títulos e subtítulos</span>
+        <p class="amostra-tit">Funnel Display</p>
+        <p class="pequeno apoio" style="margin:0">Pesos 600–700. Títulos de tela ~28 px, de seção ~22 px e de cartão ~20 px (estimados do <i>Exemplo de tela</i> a 1×).</p>
+      </div>
+      <div class="tipo">
+        <span class="chip neutro">Textos</span>
+        <p class="amostra-txt">Plus Jakarta Sans: texto corrido, botões e legendas. Corpo ~17 px; botões ~19 px semibold.</p>
+        <p class="pequeno apoio" style="margin:0">No app, ambas self-hosted (woff2, latin + latin-ext por causa dos acentos). O texto do logo é desenho vetorial, então a abertura não depende das fontes.</p>
+      </div>
+    </div>
+
+    <div class="codigo" style="margin-top:18px">
+      <button class="bt-doc sec" type="button" id="bt-copiar">Copiar</button>
+<pre id="css-tokens">:root {
+  /* Cores: proporção 60 · 25 · 10 · 5 por tela */
+  --cor-floral-white: #FFFAF3;  /* 60% fundos, respiro, cartões */
+  --cor-dusk-blue:    #3D4973;  /* 25% texto, títulos, ícones, botão principal (8,4:1) */
+  --cor-neon-ice:     #47E2E4;  /* 10% interação, seleção, progresso, mira da RV; nunca texto em fundo claro */
+  --cor-amber:        #ECA400;  /*  5% destaques, dicas, conquistas; texto Dusk Blue só grande/negrito (4,1:1) */
+  --cor-texto-2:      #484848;  /* texto de apoio (8,8:1) */
+  --cor-cartao:       #FFFFFF;
+  --cor-borda:        rgb(61 73 115 / 0.15);
+
+  /* Papéis (use estes nos componentes) */
+  --fundo:       var(--cor-floral-white);
+  --texto:       var(--cor-dusk-blue);
+  --texto-apoio: var(--cor-texto-2);
+  --acao:        var(--cor-dusk-blue);
+  --acao-texto:  var(--cor-floral-white);
+  --interacao:   var(--cor-neon-ice);
+  --destaque:    var(--cor-amber);
+
+  /* Tipografia (self-hosted em public/assets/fontes/) */
+  --fonte-titulo: "Funnel Display", system-ui, sans-serif;
+  --fonte-texto:  "Plus Jakarta Sans", system-ui, sans-serif;
+
+  /* Forma: estimadas do "Exemplo de tela — Início" a 1× (720 px); conferir no Figma */
+  --raio-cartao: 16px;
+  --raio-botao:  16px;
+  --borda:       1.5px solid var(--cor-borda);
+  --margem-tela: 26px;
+  --altura-botao: 61px;
+  --barra-progresso: 10px;
+
+  /* Movimento */
+  --ease-saida:   cubic-bezier(0.22, 1, 0.36, 1);    /* entradas */
+  --ease-desenho: cubic-bezier(0.65, 0, 0.35, 1);    /* traço, deslocamentos longos */
+  --ease-queda:   cubic-bezier(0.55, 0, 1, 0.45);    /* a parte "caindo" da cabeça */
+  --ease-mola:    cubic-bezier(0.34, 1.56, 0.64, 1); /* letras da tag */
+  --abertura-logo:    2800ms;  /* até o logo completo */
+  --abertura-pausa:    600ms;
+  --abertura-passagem: 900ms;  /* logo sobe + Tela de entrada aparece */
+  --abertura-reduzida: 600ms;
+}</pre>
+    </div>
+  </section>
+
+  <!-- ================================================================ 5 -->
+  <section id="regras">
+    <div class="secao-intro">
+      <h2><span class="num">5</span>Regras de uso</h2>
+      <p class="apoio">As regras de cor vêm do Figma. As regras de logo são propostas e precisam de confirmação.</p>
+    </div>
+    <div class="regras">
+      <div class="regra sim"><div class="exemplo" style="background:#3D4973;color:#FFFAF3">Ver sem óculos</div><span class="rot">Sim</span>Botão principal em Dusk Blue com texto Floral White.</div>
+      <div class="regra nao"><div class="exemplo" style="background:#FFFAF3;color:#47E2E4;box-shadow:inset 0 0 0 1.5px rgb(61 73 115/.15)">Texto ciano</div><span class="rot">Não</span>Neon Ice como texto sobre fundo claro (1,5:1). Use o ciano em contorno de foco, seleção, progresso e na mira.</div>
+      <div class="regra sim"><div class="exemplo" style="background:#ECA400;color:#3D4973;font-weight:700">Dica do dia</div><span class="rot">Sim</span>Amber com texto Dusk Blue em negrito ou grande. Pouco por tela (5%).</div>
+      <div class="regra nao"><div class="exemplo" style="background:#ECA400;color:#3D4973;font-weight:400;font-size:13px">texto pequeno e fino sobre âmbar</div><span class="rot">Não</span>Texto pequeno e fino sobre Amber (4,1:1 não basta para texto normal).</div>
+      <div class="regra sim"><div class="exemplo" style="background:#3D4973"><svg viewBox="0 0 1060 1060" width="44" height="44" aria-hidden="true"><path fill="#FFFAF3" d="M668.204 253.809C709.153 294.968 734.463 351.703 734.463 414.35L734.445 417.292C732.869 541.65 631.569 641.976 506.836 641.976L503.894 641.957C442.413 641.179 386.806 616.025 346.292 575.717L416.021 505.988C439.335 529.093 471.419 543.366 506.836 543.366C578.089 543.365 635.852 485.603 635.852 414.35C635.852 378.933 621.58 346.85 598.474 323.536L668.204 253.809Z"/><path fill="#FFFAF3" d="M442.751 769.376C442.898 711.315 465.117 653.298 509.417 608.998L511.51 606.931C600.56 520.11 743.131 520.799 831.331 608.998L833.398 611.091C876.323 655.117 897.856 712.224 898 769.376H799.388C799.242 736.551 786.648 703.771 761.602 678.726C711.218 628.343 629.53 628.343 579.146 678.726C554.101 703.77 541.508 736.55 541.361 769.375L442.751 769.376Z"/><path fill="#FFFAF3" d="M583.244 446.398C583.244 471.813 562.641 492.416 537.226 492.416C511.81 492.416 491.207 471.813 491.207 446.398C491.207 420.983 511.81 400.379 537.226 400.379C562.641 400.379 583.244 420.983 583.244 446.398Z"/><path fill="#ECA400" d="M598.566 804.9L669.503 736.442L775.758 846.541L704.821 915L598.566 804.9Z"/><path fill="#47E2E4" d="M562.799 145L632.433 214.633L231.634 615.43L162 545.796L562.799 145Z"/></svg></div><span class="rot">Sim</span>Em fundo escuro, use a versão do <code>icon.svg</code>: símbolo em Floral White, com ciano e âmbar mantidos.</div>
+      <div class="regra nao"><div class="exemplo" style="background:#FFFAF3;color:#3D4973;font:600 13px/1.3 var(--fonte-texto);box-shadow:inset 0 0 0 1.5px rgb(61 73 115/.15);padding:0 10px;text-align:center">trocar a cor de uma parte, girar o símbolo, refazer o texto com fonte</div><span class="rot">Não</span>Recolorir partes fora das variações oficiais do Figma (tag ciano em <i>logo 2</i> / <i>Frame 18</i>; traço âmbar em <i>logo 4</i> / <i>Frame 8</i>).</div>
+    </div>
+    <p class="apoio pequeno" style="margin-top:14px">A confirmar: largura mínima do logo completo (proposta: 160 px), tamanho mínimo do símbolo sozinho (proposta: 32 px) e área de respiro (proposta: o diâmetro da <code>cabeca</code> em volta de tudo).</p>
+  </section>
+
+  <!-- ================================================================ 6 -->
+  <section id="codigo">
+    <div class="secao-intro">
+      <h2><span class="num">6</span>Restrições do código atual</h2>
+      <p class="apoio">O que existe no repositório (branch <code>main</code>) e afeta esta feature.</p>
+    </div>
+    <ol class="restricoes">
+      <li><b>Nada pinta antes do A-Frame.</b> <code>public/index.html</code> carrega <code>vendor/aframe.min.js</code>, <code>data/scenes.js</code>, <code>js/components.js</code> e <code>js/engine.js</code> de forma síncrona no <code>&lt;head&gt;</code>. Enquanto eles não baixam e executam, o <code>&lt;body&gt;</code> não aparece, então a abertura inline no body só apareceria depois deles. Opções: <code>defer</code> nesses scripts (validar que componentes e <code>&lt;a-scene&gt;</code> continuam registrando na ordem certa), movê-los para o fim do body, ou SVG + CSS + JS da abertura antes deles.</li>
+      <li><b>Splash nativa do Android.</b> O Aplicativo instalado mostra primeiro a splash do Chrome (o <code>background_color</code> do manifest com o ícone no centro). Hoje ela é <code>#009293</code> com o <code>logo.png</code> antigo. Para a passagem ficar contínua, o manifest passa a <code>#FFFAF3</code> com o ícone novo, e a fase 1 começa com o símbolo no centro.</li>
+      <li><b><code>tools/homolog.js</code> procura texto exato.</b> Ele troca <code>&lt;meta name="theme-color" content="#009293"&gt;</code> e <code>&lt;title&gt;PrevQuedasRV&lt;/title&gt;</code> no <code>index.html</code> e lança erro se não encontrar. Mudar a cor ou o título sem mudar o script quebra o build da Homologação (Vercel).</li>
+      <li><b>Pré-cache automático.</b> <code>tools/pwa.js</code> coloca no pré-cache do <code>sw.js</code> tudo que está em <code>public/</code>, menos a lista <code>FORA</code>. SVGs, fontes e scripts novos em <code>public/</code> entram offline sozinhos depois de <code>npm run pwa</code>. Pelo mesmo motivo, originais do Figma e esta página ficam fora de <code>public/</code>.</li>
+      <li><b>Só caminhos relativos</b> (ADR 0001). O app roda na raiz de previnequedas.com.br, em <code>/PrevQuedasRV/</code> e em <code>localhost</code>.</li>
+      <li><b>Tela de entrada e gesto.</b> <code>#intro</code> existe para capturar o gesto que libera áudio, tela cheia e giroscópio (<code>start()</code> em <code>js/app.js</code>). A abertura vem antes dela e não pode consumir nem simular esse gesto.</li>
+      <li><b>Outras entradas.</b> <code>?amb=&lt;id&gt;&amp;modo=magic</code> chama <code>start()</code> direto, sem a Tela de entrada. <code>?cena=0..5</code> abre uma cena na primeira entrada. A volta pelo botão ⌂ (<code>btn-home</code>) mostra <code>#intro</code> de novo. É preciso decidir em quais desses casos a abertura aparece.</li>
+      <li><b>Idioma e estilo</b> (ADR 0003). Textos em português. <code>app.js</code> usa <code>var</code> e <code>function</code>: código novo dentro dele segue esse estilo. Um arquivo novo escolhe um idioma e fica nele.</li>
+      <li><b>Nome do app.</b> Manifest, <code>&lt;title&gt;</code> e <code>&lt;h1&gt;</code> dizem “Prev'quedasRV”. O logo novo diz “previne quedas (VR)”, como o domínio. Trocar o nome do Aplicativo instalado é visível para quem já instalou.</li>
+      <li><b>Ícone maskable.</b> O <code>icon.svg</code> quase cabe na zona segura (círculo de 80%): o canto direito da base do <code>corpo</code>, em (898; 769), fica ~15 px fora em 1060 px. Para o <code>icon-maskable-512.png</code>, use fundo sem cantos arredondados e o símbolo ~4% menor.</li>
+      <li><b>Vocabulário.</b> “Abertura” já é usado em <i>Narração de abertura</i> (texto ou áudio do Ambiente no editor). O nome desta animação precisa entrar no <code>GLOSSARY.md</code> sem colidir com esse termo.</li>
+      <li><b>Fora do HTML.</b> A UI 3D da cena (painéis do Menu, tutorial, cores como <code>#00868a</code> em <code>app.js</code>) e o Editor ainda usam a identidade antiga. Fica fora do escopo desta feature, a menos que o grill decida o contrário.</li>
+    </ol>
+  </section>
+
+  <!-- ================================================================ 7 -->
+  <section id="arquivos">
+    <div class="secao-intro">
+      <h2><span class="num">7</span>Onde colocar os arquivos</h2>
+      <p class="apoio">Proposta. O que é documentação fica em <code>docs/</code>, que não é publicado nem entra no pré-cache. Em <code>public/</code> entra só o que o app usa em tempo de execução.</p>
+    </div>
+<pre class="arvore">(raiz do repositório)
+├─ docs/
+│  └─ <span class="novo">identidade/</span>
+│     ├─ <span class="novo">README.md</span>                   <span class="c">o que é cada arquivo + link do Figma</span>
+│     ├─ <span class="novo">referencia-abertura.html</span>    <span class="c">este arquivo</span>
+│     └─ <span class="novo">figma/</span>                      <span class="c">exportados do Figma, sem edição (fonte da verdade)</span>
+│        ├─ logo.svg                  <span class="c">← logo.svg</span>
+│        ├─ logo-simbolo.svg          <span class="c">← logo 3.svg</span>
+│        ├─ logo-texto.svg            <span class="c">← logo_text.svg</span>
+│        ├─ logo-tag-vr.svg           <span class="c">← logo_vrtag.svg</span>
+│        ├─ logo-com-fundo.svg        <span class="c">← Logo com Fundo.svg</span>
+│        ├─ icone-fundo-escuro.svg    <span class="c">← icon.svg</span>
+│        ├─ icone-fundo-claro.svg     <span class="c">← icon-1.svg</span>
+│        ├─ proporcao-de-cores.svg    <span class="c">← Proporção de cores.svg</span>
+│        ├─ tipografia.svg            <span class="c">← Group 6.svg</span>
+│        ├─ exemplo-tela-inicio.svg   <span class="c">← Exemplo de tela — Início.svg</span>
+│        └─ variacoes/                <span class="c">← logo 2, logo 4, logofundooculos, Frame 8–11, 18, 19</span>
+└─ public/
+   ├─ index.html                      <span class="c">SVG da abertura inline + marcação (pinta antes do A-Frame)</span>
+   ├─ css/app.css                     <span class="c">tokens em :root + estilos da abertura e da Tela de entrada</span>
+   ├─ js/<span class="novo">abertura.js</span>                 <span class="c">roteiro (LINHA) + pular + reduced-motion; ou inline, ver pergunta 4</span>
+   ├─ assets/<span class="novo">marca/</span>                  <span class="c">só os SVGs usados em runtime (ex.: favicon.svg)</span>
+   ├─ assets/<span class="novo">fontes/</span>                 <span class="c">FunnelDisplay-*.woff2, PlusJakartaSans-*.woff2</span>
+   ├─ assets/ui/icon-192.png …        <span class="c">regerados a partir de icone-*.svg</span>
+   └─ manifest.json                   <span class="c">background_color / theme_color #FFFAF3, ícones novos</span></pre>
+    <p class="apoio pequeno" style="margin-top:12px">Os nomes no Figma têm espaços, acentos e travessão. Renomeie ao copiar para o repositório e mantenha o nome original no <code>README.md</code> da pasta.</p>
+  </section>
+
+  <!-- ================================================================ 8 -->
+  <section id="perguntas">
+    <div class="secao-intro">
+      <h2><span class="num">8</span>Perguntas em aberto</h2>
+      <p class="apoio">Pauta para o <code>/grill-with-docs</code>.</p>
+    </div>
+    <ol class="perguntas">
+      <li><b>Nome:</b> como chamar a animação no glossário (ex.: “Vinheta de abertura”), sem colidir com <i>Narração de abertura</i>?</li>
+      <li><b>Quando roda:</b> em toda abertura do app, só na primeira da sessão ou só no Aplicativo instalado? E nos links diretos (<code>?cena=</code>, <code>?amb=…&amp;modo=magic</code>) e na volta pelo ⌂?</li>
+      <li><b>Roteiro:</b> a leitura “a queda vira cuidado” está certa para a marca? A duração (2,8 s até o logo, 4,5 s com a passagem) é aceitável num app usado com Facilitador?</li>
+      <li><b>Carregamento:</b> <code>defer</code>, scripts no fim do body ou abertura inline? A passagem para a Tela de entrada espera os scripts ficarem prontos, ou a Tela de entrada aparece antes e os botões ficam desabilitados até o app estar pronto?</li>
+      <li><b>Acessibilidade:</b> pular com um toque, <code>prefers-reduced-motion</code>, e o que o leitor de tela anuncia (proposta: <code>aria-hidden</code> na animação e o nome do app no <code>&lt;h1&gt;</code> da Tela de entrada).</li>
+      <li><b>Manifest e Homologação:</b> trocar <code>background_color</code>, <code>theme_color</code>, ícones e nome agora? Como fica o <code>tools/homolog.js</code>?</li>
+      <li><b>Escopo da identidade:</b> só a abertura e a Tela de entrada, ou já os tokens globais e as fontes? O que fica para outra issue (UI 3D da cena, Editor)?</li>
+      <li><b>Critério de pronto:</b> tempo máximo até o primeiro botão utilizável, celular de teste, teste offline por <code>127.0.0.1</code>, aprovação na Homologação.</li>
+    </ol>
+  </section>
+
+  <footer class="rodape">
+    PrevQuedasRV · referência gerada a partir dos SVGs do Figma (projeto “PrevQuedas”) e da branch <code>main</code> de Xplora-XR/PrevQuedasRV. Proposta para discussão, não especificação final.
+  </footer>
+</main>
+
+<script>
+/* =====================================================================================
+   ROTEIRO DA ABERTURA: fonte única (tabela, tira de quadros e demonstração vêm daqui).
+   Tempos em ms a partir do início. Keyframes no formato da Web Animations API.
+   Coordenadas de translate: unidades do viewBox do <svg> que contém a parte.
+   ===================================================================================== */
+var EASE = {
+  saida: 'cubic-bezier(0.22, 1, 0.36, 1)',
+  desenho: 'cubic-bezier(0.65, 0, 0.35, 1)',
+  queda: 'cubic-bezier(0.55, 0, 1, 0.45)',
+  mola: 'cubic-bezier(0.34, 1.56, 0.64, 1)'
+};
+var EASE_NOME = {};
+Object.keys(EASE).forEach(function (k) { EASE_NOME[EASE[k]] = k; });
+
+var LINHA = [
+  // ---- Fase 1: queda e amparo (símbolo centralizado e ampliado) ----
+  { fase: 1, parte: 'simbolo-pos', grupo: true, inicio: 0, duracao: 1, easing: 'linear',
+    keyframes: [{ transform: 'translate(629.3px, 12.2px) scale(1.8)' }, { transform: 'translate(629.3px, 12.2px) scale(1.8)' }],
+    oque: 'Símbolo começa no centro, 1,8× maior.', intencao: 'Continua de onde a splash nativa (ícone no centro) parou.', oculto: true },
+  { fase: 1, parte: 'traco', inicio: 120, duracao: 480, easing: EASE.desenho,
+    keyframes: [{ strokeDashoffset: 995.18 }, { strokeDashoffset: 0 }],
+    oque: 'O traço ciano é desenhado na diagonal, de cima para baixo.', intencao: 'O movimento de uma queda.' },
+  { fase: 1, parte: 'cabeca', inicio: 300, duracao: 640, easing: 'linear',
+    keyframes: [
+      { transform: 'translate(300px, -300px)', opacity: 0, offset: 0, easing: EASE.queda },
+      { transform: 'translate(0px, 0px)', opacity: 1, offset: 0.62, easing: 'ease-out' },
+      { transform: 'translate(0px, -36px)', opacity: 1, offset: 0.8, easing: 'ease-in' },
+      { transform: 'translate(0px, 0px)', opacity: 1, offset: 1 }],
+    oque: 'A cabeça cai junto com o traço e quica de leve ao parar.', intencao: 'A pessoa cai…' },
+  { fase: 1, parte: 'arco', inicio: 620, duracao: 620, easing: EASE.saida,
+    keyframes: [{ transform: 'rotate(-110deg)', opacity: 0 }, { transform: 'rotate(0deg)', opacity: 1 }],
+    oque: 'O arco gira em volta da cabeça e fecha.', intencao: '…e é amparada.' },
+  { fase: 1, parte: 'corpo', inicio: 760, duracao: 560, easing: EASE.saida,
+    keyframes: [{ transform: 'translateY(180px)', opacity: 0 }, { transform: 'translateY(0px)', opacity: 1 }],
+    oque: 'A base sobe.', intencao: 'A pessoa fica de pé, segura.' },
+  { fase: 1, parte: 'marcador', inicio: 1180, duracao: 460, easing: EASE.saida,
+    keyframes: [
+      { transform: 'scale(0) rotate(-45deg)', offset: 0 },
+      { transform: 'scale(1.18) rotate(6deg)', offset: 0.65 },
+      { transform: 'scale(1) rotate(0deg)', offset: 1 }],
+    oque: 'O marcador âmbar aparece com um pequeno pulo.', intencao: 'O risco identificado: o único destaque âmbar.' },
+
+  // ---- Fase 2: assinatura (logo completo) ----
+  { fase: 2, parte: 'simbolo-pos', grupo: true, inicio: 1600, duracao: 700, easing: EASE.desenho,
+    keyframes: [{ transform: 'translate(629.3px, 12.2px) scale(1.8)' }, { transform: 'translate(0px, 0px) scale(1)' }],
+    oque: 'O símbolo vai para a esquerda e volta ao tamanho do logo.', intencao: 'Abre espaço para o nome.' },
+  { fase: 2, parte: 'texto-previne', inicio: 1880, duracao: 600, easing: EASE.saida,
+    keyframes: [{ transform: 'translateY(170px)' }, { transform: 'translateY(0px)' }],
+    oque: '“previne” sobe de dentro da máscara da linha.', intencao: 'Leitura na ordem do nome.' },
+  { fase: 2, parte: 'texto-quedas', inicio: 1980, duracao: 600, easing: EASE.saida,
+    keyframes: [{ transform: 'translateY(170px)' }, { transform: 'translateY(0px)' }],
+    oque: '“quedas” sobe 100 ms depois.', intencao: '' },
+  { fase: 2, parte: 'tag-parentese-esq', inicio: 2250, duracao: 500, easing: EASE.saida,
+    keyframes: [{ transform: 'translateX(-80px)', opacity: 0 }, { transform: 'translateX(0px)', opacity: 1 }],
+    oque: 'Os parênteses fecham de fora para dentro.', intencao: 'Enquadram a experiência em RV.' },
+  { fase: 2, parte: 'tag-parentese-dir', inicio: 2250, duracao: 500, easing: EASE.saida,
+    keyframes: [{ transform: 'translateX(80px)', opacity: 0 }, { transform: 'translateX(0px)', opacity: 1 }],
+    oque: '', intencao: '' },
+  { fase: 2, parte: 'tag-v', inicio: 2380, duracao: 360, easing: EASE.mola,
+    keyframes: [{ transform: 'scale(0.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }],
+    oque: '“V” e “R” crescem com um leve passar do ponto.', intencao: '' },
+  { fase: 2, parte: 'tag-r', inicio: 2440, duracao: 360, easing: EASE.mola,
+    keyframes: [{ transform: 'scale(0.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }],
+    oque: '', intencao: '' },
+
+  // ---- Fase 3: passagem para a Tela de entrada (depois de 600 ms de pausa) ----
+  { fase: 3, parte: 'lockup', passagem: true, inicio: 3400, duracao: 650, easing: EASE.desenho,
+    keyframes: [{ transform: 'translateY(0px) scale(1)' }, { transform: 'translateY(-265px) scale(0.6333)' }],
+    oque: 'O logo sobe e diminui até o topo da Tela de entrada.', intencao: 'O logo continua na tela; não há corte.' },
+  { fase: 3, parte: 'entrada-item', passagem: true, inicio: 3650, duracao: 450, easing: EASE.saida, escalonar: 70,
+    keyframes: [{ transform: 'translateY(16px)', opacity: 0 }, { transform: 'translateY(0px)', opacity: 1 }],
+    oque: 'Título, dica e botões entram em sequência (70 ms entre cada um).', intencao: 'A pessoa já pode escolher o Modo de visualização.' }
+];
+
+// Versão para prefers-reduced-motion: logo já na posição final, só fade.
+var LINHA_REDUZIDA = [
+  { fase: 3, parte: 'lockup', passagem: true, inicio: 0, duracao: 250, easing: 'ease-out',
+    keyframes: [{ transform: 'translateY(-265px) scale(0.6333)', opacity: 0 }, { transform: 'translateY(-265px) scale(0.6333)', opacity: 1 }] },
+  { fase: 3, parte: 'lockup', semPassagem: true, inicio: 0, duracao: 250, easing: 'ease-out',
+    keyframes: [{ opacity: 0 }, { opacity: 1 }] },
+  { fase: 3, parte: 'entrada-item', passagem: true, inicio: 250, duracao: 350, easing: 'ease-out',
+    keyframes: [{ opacity: 0 }, { opacity: 1 }] }
+];
+
+/* ===================================================================================== */
+var tpl = document.getElementById('tpl-logo');
+var contador = 0;
+function novoLogo(host) {
+  var svg = tpl.content.firstElementChild.cloneNode(true);
+  var suf = '-' + (++contador);
+  svg.querySelectorAll('[id]').forEach(function (el) {
+    var velho = el.id, novo = velho + suf;
+    el.id = novo;
+    svg.querySelectorAll('[clip-path="url(#' + velho + ')"]').forEach(function (r) { r.setAttribute('clip-path', 'url(#' + novo + ')'); });
+  });
+  host.appendChild(svg);
+  return svg;
+}
+
+// Cria (pausadas) as animações de um roteiro. raiz = elemento que contém o logo (e a Tela de entrada, na demo).
+function montar(linha, raiz, opcoes) {
+  var anims = [];
+  linha.forEach(function (passo) {
+    if (passo.passagem && !opcoes.passagem) return;
+    if (passo.semPassagem && opcoes.passagem) return;
+    var alvos;
+    if (passo.parte === 'lockup') alvos = opcoes.lockup ? [opcoes.lockup] : [];
+    else if (passo.parte === 'entrada-item') alvos = opcoes.entrada ? Array.prototype.slice.call(opcoes.entrada.querySelectorAll('.entrada-item')) : [];
+    else alvos = Array.prototype.slice.call(raiz.querySelectorAll(passo.grupo ? '[data-grupo="' + passo.parte + '"]' : '[data-parte="' + passo.parte + '"]'));
+    alvos.forEach(function (el, i) {
+      var a = el.animate(passo.keyframes, {
+        duration: passo.duracao,
+        delay: passo.inicio + (passo.escalonar || 0) * i,
+        easing: passo.easing,
+        fill: 'both'
+      });
+      a.pause();
+      a.currentTime = 0;
+      anims.push(a);
+    });
+  });
+  return anims;
+}
+function fimDe(linha, passagem) {
+  return linha.reduce(function (m, p) {
+    if (p.passagem && !passagem) return m;
+    if (p.semPassagem && passagem) return m;
+    return Math.max(m, p.inicio + p.duracao + (p.escalonar ? p.escalonar * 5 : 0));
+  }, 0);
+}
+
+/* ---------- logos estáticos ---------- */
+novoLogo(document.querySelector('[data-logo="estatico"]'));
+var logoAnatomia = novoLogo(document.querySelector('[data-logo="anatomia"]'));
+document.querySelectorAll('.linha-parte').forEach(function (tr) {
+  tr.tabIndex = 0;
+  function liga() {
+    logoAnatomia.classList.add('tem-foco');
+    tr.getAttribute('data-alvo').split(' ').forEach(function (p) {
+      logoAnatomia.querySelectorAll('[data-parte="' + p + '"]').forEach(function (el) { el.classList.add('foco'); });
+    });
+  }
+  function desliga() {
+    logoAnatomia.classList.remove('tem-foco');
+    logoAnatomia.querySelectorAll('.foco').forEach(function (el) { el.classList.remove('foco'); });
+  }
+  tr.addEventListener('mouseenter', liga); tr.addEventListener('mouseleave', desliga);
+  tr.addEventListener('focus', liga); tr.addEventListener('blur', desliga);
+});
+
+/* ---------- tabela do roteiro ---------- */
+var NOME_FASE = { 1: '1 · Queda e amparo', 2: '2 · Assinatura', 3: '3 · Passagem' };
+var corpoTabela = document.getElementById('tabela-roteiro');
+LINHA.filter(function (p) { return !p.oculto; }).forEach(function (p) {
+  var tr = document.createElement('tr');
+  var easing = EASE_NOME[p.easing] ? '--ease-' + EASE_NOME[p.easing] : p.easing;
+  if (p.parte === 'cabeca') easing = 'queda → ease-out (por keyframe)';
+  tr.innerHTML =
+    '<td class="t-fase">' + NOME_FASE[p.fase] + '</td>' +
+    '<td><code>' + p.parte + '</code></td>' +
+    '<td>' + p.inicio + '</td>' +
+    '<td>' + p.duracao + (p.escalonar ? ' (+' + p.escalonar + '/item)' : '') + '</td>' +
+    '<td><code>' + easing + '</code></td>' +
+    '<td>' + (p.oque || '<span class="apoio">igual ao anterior</span>') + '</td>' +
+    '<td class="apoio">' + (p.intencao || '') + '</td>';
+  corpoTabela.appendChild(tr);
+});
+
+/* ---------- tira de quadros ---------- */
+var tira = document.getElementById('tira');
+[0, 380, 700, 1000, 1500, 1950, 2300, 2900].forEach(function (t) {
+  var q = document.createElement('div');
+  q.className = 'quadro';
+  var host = document.createElement('div');
+  q.appendChild(host);
+  var rot = document.createElement('span');
+  rot.textContent = t + ' ms';
+  q.appendChild(rot);
+  tira.appendChild(q);
+  var svg = novoLogo(host);
+  svg.setAttribute('aria-hidden', 'true');
+  montar(LINHA, svg, { passagem: false }).forEach(function (a) { a.currentTime = t; });
+});
+
+/* ---------- demonstração ---------- */
+var hostDemo = document.getElementById('lockup-demo');
+var entrada = document.getElementById('entrada');
+var trilha = document.getElementById('trilha');
+var tAtual = document.getElementById('t-atual');
+var tParte = document.getElementById('t-parte');
+var tTotal = document.getElementById('t-total');
+var opPassagem = document.getElementById('op-passagem');
+var opReduzido = document.getElementById('op-reduzido');
+opReduzido.checked = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+var anims = [], total = 0, velocidade = 1, raf = 0;
+
+function preparar() {
+  anims.forEach(function (a) { a.cancel(); });
+  hostDemo.innerHTML = '';
+  var svg = novoLogo(hostDemo);
+  svg.setAttribute('aria-hidden', 'true');
+  var passagem = opPassagem.checked;
+  entrada.hidden = !passagem;
+  var linha = opReduzido.checked ? LINHA_REDUZIDA : LINHA;
+  anims = montar(linha, svg, { passagem: passagem, lockup: hostDemo, entrada: entrada });
+  total = fimDe(linha, passagem);
+  trilha.max = total;
+  tTotal.textContent = total;
+  mostrar(0);
+}
+function mostrar(t) {
+  trilha.value = t;
+  tAtual.textContent = Math.round(t);
+  var fase = 0, parte = '';
+  var linha = opReduzido.checked ? LINHA_REDUZIDA : LINHA;
+  linha.forEach(function (p) {
+    if ((p.passagem && !opPassagem.checked) || (p.semPassagem && opPassagem.checked)) return;
+    if (t >= p.inicio && t <= p.inicio + p.duracao + (p.escalonar ? p.escalonar * 5 : 0) && !p.oculto) { fase = p.fase; parte = p.parte; }
+  });
+  if (!fase) fase = t < 1600 ? 1 : t < 3400 ? 2 : 3;
+  if (opReduzido.checked) fase = 3;
+  tParte.textContent = parte ? parte : (t >= 2800 && t < 3400 && !opReduzido.checked ? 'pausa' : '—');
+  document.querySelectorAll('.fase').forEach(function (el) { el.classList.toggle('ativa', +el.dataset.fase === fase); });
+}
+function tocar() {
+  preparar();
+  anims.forEach(function (a) { a.playbackRate = velocidade; a.play(); });
+  cancelAnimationFrame(raf);
+  (function passo() {
+    var t = anims.length ? Math.max.apply(null, anims.map(function (a) { return a.currentTime || 0; })) : 0;
+    mostrar(Math.min(t, total));
+    if (anims.some(function (a) { return a.playState === 'running'; })) raf = requestAnimationFrame(passo);
+  })();
+}
+function pular() {
+  cancelAnimationFrame(raf);
+  anims.forEach(function (a) { a.finish(); });
+  mostrar(total);
+}
+
+document.getElementById('bt-play').addEventListener('click', tocar);
+document.querySelectorAll('[data-vel]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    velocidade = +b.dataset.vel;
+    document.querySelectorAll('[data-vel]').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+    tocar();
+  });
+});
+trilha.addEventListener('input', function () {
+  cancelAnimationFrame(raf);
+  var t = +trilha.value;
+  anims.forEach(function (a) { a.pause(); a.currentTime = t; });
+  mostrar(t);
+});
+var fone = document.getElementById('fone');
+fone.addEventListener('click', pular);
+fone.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pular(); } });
+opPassagem.addEventListener('change', tocar);
+opReduzido.addEventListener('change', tocar);
+
+document.getElementById('bt-copiar').addEventListener('click', function (e) {
+  var bt = e.currentTarget;
+  navigator.clipboard.writeText(document.getElementById('css-tokens').textContent).then(function () {
+    bt.textContent = 'Copiado'; setTimeout(function () { bt.textContent = 'Copiar'; }, 1400);
+  });
+});
+
+preparar();
+setTimeout(tocar, 500);
+</script>
+</body>
+</html>

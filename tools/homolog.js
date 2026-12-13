@@ -15,17 +15,18 @@ if (!process.env.VERCEL) throw new Error('tools/homolog.js so roda no build da V
 const PUBLIC = path.resolve(__dirname, '..', 'public');
 const COR = '#c2410c';
 
+// Busca por regex, nao por texto exato: mudar a cor ou o titulo do app nao quebra este build (ADR 0006)
 function trocar(arquivo, de, para) {
   const p = path.join(PUBLIC, arquivo);
   const texto = fs.readFileSync(p, 'utf8');
-  if (!texto.includes(de)) throw new Error(arquivo + ': trecho nao encontrado: ' + de);
+  if (!de.test(texto)) throw new Error(arquivo + ': trecho nao encontrado: ' + de);
   fs.writeFileSync(p, texto.replace(de, para));
 }
 
 const manifestPath = path.join(PUBLIC, 'manifest.json');
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 manifest.name += ' (homologação)';
-manifest.short_name = 'PrevQuedas HML';
+manifest.short_name = 'Previne HML';
 manifest.theme_color = COR;
 fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
 
@@ -33,8 +34,8 @@ fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
 const faixa = '<div style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:99999;' +
   'pointer-events:none;background:' + COR + ';color:#fff;font:bold 12px/1 sans-serif;padding:4px 10px;' +
   'border-radius:0 0 6px 6px;letter-spacing:1px">HOMOLOGAÇÃO</div>\n</body>';
-trocar('index.html', '</body>', faixa);
-trocar('index.html', '<meta name="theme-color" content="#009293">', '<meta name="theme-color" content="' + COR + '">');
-trocar('index.html', '<title>PrevQuedasRV</title>', '<title>[HML] PrevQuedasRV</title>');
+trocar('index.html', /<\/body>/, faixa);
+trocar('index.html', /<meta name="theme-color" content="[^"]*">/, '<meta name="theme-color" content="' + COR + '">');
+trocar('index.html', /<title>([^<]*)<\/title>/, '<title>[HML] $1</title>');
 
 console.log('homologacao: faixa no index.html e manifest "' + manifest.short_name + '"');

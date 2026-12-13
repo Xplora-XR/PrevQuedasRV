@@ -34,6 +34,10 @@ _Avoid_: configurações, calibração
 A primeira tela do App do visitante, fora da cena 3D: onde se escolhe o Modo de visualização e se abrem os Ajustes de visualização. O botão ⌂ (Sem óculos) volta para ela.
 _Avoid_: home, menu inicial
 
+**Vinheta**:
+A animação curta do logo que o App do visitante mostra ao carregar e que termina na Tela de entrada. Não aparece com `modo=magic` nem na volta pelo ⌂. Não é a Narração de abertura (do Ambiente) nem a splash do Android (que o Chrome mostra antes dela).
+_Avoid_: abertura, intro, splash, animação de abertura
+
 **Menu**:
 A tela dentro da cena em que o Visitante escolhe o cômodo (Cenas originais e Ambientes publicados). O botão "☰ Menu", que aparece olhando para os pés, volta para ela.
 _Avoid_: home, tela inicial
@@ -51,6 +55,10 @@ _Avoid_: fase, nível
 **Ambiente**:
 Um cômodo ou foto 360° criado no Editor, com riscos, narrações e pontos de teleporte.
 _Avoid_: cena (reservado para Cena original), mapa
+
+**Narração de abertura**:
+Texto e/ou áudio de um Ambiente, definido no Editor, que aparece assim que o Visitante entra nele. No código é `env.intro`.
+_Avoid_: intro, vinheta
 
 **Ambiente publicado**:
 Um Ambiente que o Editor liberou para aparecer no App do visitante. Os não publicados existem apenas para a equipe.
