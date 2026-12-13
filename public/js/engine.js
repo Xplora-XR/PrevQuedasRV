@@ -267,7 +267,7 @@
    *  - coluna de luz translucida (~1 m) que desaparece para cima: vista de longe e por cima dos moveis.
    * A animacao roda no onBeforeRender (sem componente), entao funciona no app e no editor.
    */
-  var TELEPORT_COLOR = 0x00a0a5, BEAM_HEIGHT = 1.0;
+  var TELEPORT_COLOR = 0x47e2e4, BEAM_HEIGHT = 1.0;
   function makeTeleportMarker() {
     var g = new THREE.Group();
     var mat = function (opacity) { return new THREE.MeshBasicMaterial({ color: TELEPORT_COLOR, transparent: true, opacity: opacity, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }); };
@@ -572,7 +572,7 @@
       el.object3D.scale.setScalar((h.size || 1.6) * PHOTO_RADIUS / 4);
       if (h.label) {
         var lb = document.createElement('a-entity');
-        lb.setAttribute('canvas-text', { text: h.label, width: 1.2, height: 0.16, size: 0.62, color: '#ffffff', background: 'rgba(0,0,0,0.55)', radius: 0.4 });
+        lb.setAttribute('canvas-text', { text: h.label, width: 1.2, height: 0.16, size: 0.62, color: '#fffaf3', background: 'rgba(61,73,115,0.9)', radius: 0.4 });
         lb.setAttribute('position', '0 -0.2 0');
         lb.setAttribute('scale', '0.5 0.5 0.5');
         lb.setAttribute('look-at-camera', 'yOnly: false');

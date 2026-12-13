@@ -68,8 +68,9 @@
     var p = pos.clone().add(dir.clone().multiplyScalar(1.3));
     p.y -= 0.12;
     panel = document.createElement('a-entity');
-    var k = E.KINDS[kind] || { color: '#00868a' };
-    panel.setAttribute('text-panel', { title: title || '', text: text || '', accent: k.color, width: 0.85 });
+    var k = E.KINDS[kind] || { color: MARCA.dusk };
+    var selo = kind === 'risco' || kind === 'prevencao' ? k.label : '';
+    panel.setAttribute('text-panel', { title: title || '', text: text || '', accent: k.color, label: selo, width: 0.85 });
     panel.setAttribute('position', p.toArray().join(' '));
     panel.setAttribute('look-at-camera', 'yOnly: false'); // de frente mesmo olhando para o chao
     panel.userData = { dir: dir.clone(), born: performance.now() };
@@ -212,9 +213,10 @@
   // O canvas do Unity fica 5 m a frente, 8 x 4,5 m (1600 x 900 px * 0,005).
   var PX = 0.005;
   function resetRig() { rig.object3D.position.set(0, E.EYE, 0); rig.object3D.quaternion.identity(); }
+  // Telas em painel Floral White sobre o fundo Dusk Blue da cena (DESIGN.md, UI 3D)
   function uiPanel(color) {
     resetRig();
-    sceneEl.setAttribute('background', 'color', '#9fb6bf');
+    sceneEl.setAttribute('background', 'color', MARCA.dusk);
     var p = document.createElement('a-entity');
     // No Unity o canvas fica em z=+5 e a camera olha para +Z; aqui o rig tambem olha para +Z
     p.setAttribute('position', '0 ' + E.EYE + ' 5'); // na altura dos olhos
@@ -244,43 +246,48 @@
     parent.appendChild(el);
     return el;
   }
-  function uiButton(el, onClick, base) {
-    base = base || '#dbdbdb';
+  // olhar para o botão acende o Neon Ice (estado de interação da marca)
+  function uiTextButton(parent, text, x, y, w, h, onClick) {
+    var el = uiText(parent, text, x, y, w, h, { color: MARCA.floral, background: MARCA.dusk, radius: 0.3, size: 0.46 });
     el.classList.add('clickable');
-    el.addEventListener('mouseenter', function () { if (el.hasAttribute('material')) el.setAttribute('material', 'color', '#ffffff'); el.object3D.scale.setScalar(1.06); });
-    el.addEventListener('mouseleave', function () { if (el.hasAttribute('material')) el.setAttribute('material', 'color', base); el.object3D.scale.setScalar(1); });
+    el.addEventListener('mouseenter', function () { el.setAttribute('canvas-text', { color: MARCA.dusk, background: MARCA.neon }); el.object3D.scale.setScalar(1.06); });
+    el.addEventListener('mouseleave', function () { el.setAttribute('canvas-text', { color: MARCA.floral, background: MARCA.dusk }); el.object3D.scale.setScalar(1); });
     el.addEventListener('click', onClick);
     return el;
   }
-  function uiTextButton(parent, text, x, y, w, h, onClick, bg) {
-    var el = uiText(parent, text, x, y, w, h, { color: '#ffffff', background: bg || '#00686a', radius: 0.25, size: 0.5 });
-    el.classList.add('clickable');
-    el.addEventListener('mouseenter', function () { el.object3D.scale.setScalar(1.06); });
-    el.addEventListener('mouseleave', function () { el.object3D.scale.setScalar(1); });
-    el.addEventListener('click', onClick);
+  function uiCard(parent, x, y, w, h, opts, onClick) {
+    var el = document.createElement('a-entity');
+    el.setAttribute('canvas-card', Object.assign({ width: w * PX, height: h * PX }, opts || {}));
+    el.setAttribute('position', (x * PX) + ' ' + (y * PX) + ' 0.01');
+    parent.appendChild(el);
+    if (onClick) {
+      el.classList.add('clickable');
+      el.addEventListener('mouseenter', function () { el.setAttribute('canvas-card', 'hover', true); el.object3D.scale.setScalar(1.04); });
+      el.addEventListener('mouseleave', function () { el.setAttribute('canvas-card', 'hover', false); el.object3D.scale.setScalar(1); });
+      el.addEventListener('click', onClick);
+    }
     return el;
+  }
+  function uiTitulo(parent, text) {
+    return uiText(parent, text, 0, 370, 1100, 100, { color: MARCA.dusk, size: 0.72, family: 'titulo' });
   }
 
   function buildMenu() {
-    var p = uiPanel('#009293');
-    var img = DATA.ui.images;
+    var p = uiPanel(MARCA.floral);
     var shift = envList.length ? -170 : 0;
-    uiText(p, 'Escolha uma cena:', 0, 383, 900, 90, { color: '#323232', size: 0.8 });
-    uiText(p, "Prev'quedasRV", 0, -403, 600, 64, { color: '#323232', size: 0.85 });
-    uiButton(uiImage(p, img['prev-quarto'], shift - 200, 154, 250, 250, { color: '#dbdbdb' }), function () { goTo(2); });
-    uiButton(uiImage(p, img['prev-banheiro'], shift + 200, 154, 250, 250, { color: '#dbdbdb' }), function () { goTo(4); });
-    uiButton(uiImage(p, img['risco-quarto'], shift - 200, -173, 250, 250, { color: '#dbdbdb' }), function () { goTo(3); });
-    uiButton(uiImage(p, img['risco-banheiro'], shift + 200, -173, 250, 250, { color: '#dbdbdb' }), function () { goTo(5); });
+    uiTitulo(p, 'Escolha uma cena:');
+    uiImage(p, 'assets/marca/logo.svg', 0, -390, 224, 70); // 1760 x 549
+    var cena = function (x, y, tipo, comodo, icon, destino) {
+      uiCard(p, x, y, 250, 250, { label: tipo === 'prevencao' ? 'PREVENÇÃO' : 'RISCOS', selo: tipo, icon: icon, title: comodo }, function () { goTo(destino); });
+    };
+    // vão entre as linhas: a mira começa no centro e não deve abrir nada sozinha
+    cena(shift - 150, 152, 'prevencao', 'Quarto', 'cama', 2);
+    cena(shift + 150, 152, 'prevencao', 'Banheiro', 'vaso', 4);
+    cena(shift - 150, -152, 'risco', 'Quarto', 'cama', 3);
+    cena(shift + 150, -152, 'risco', 'Banheiro', 'vaso', 5);
     if (envList.length) {
-      var card = document.createElement('a-entity');
-      card.setAttribute('geometry', { primitive: 'plane', width: 300 * PX, height: 577 * PX });
-      card.setAttribute('material', { color: '#dbdbdb', shader: 'flat' });
-      card.setAttribute('position', (450 * PX) + ' ' + (-10 * PX) + ' 0.01');
-      p.appendChild(card);
-      uiText(card, 'Outros', 0, 60, 280, 60, { color: '#00686a', size: 0.8 });
-      uiText(card, 'ambientes', 0, 0, 280, 60, { color: '#00686a', size: 0.8 });
-      uiText(card, envList.length + (envList.length === 1 ? ' disponível' : ' disponíveis'), 0, -70, 280, 44, { color: '#323232', size: 0.7, weight: '400' });
-      uiButton(card, function () { goTo('lista:0'); });
+      uiCard(p, 420, 0, 300, 570, { icon: 'casas', title: 'Outros\nambientes', sub: envList.length + (envList.length === 1 ? ' disponível' : ' disponíveis') },
+        function () { goTo('lista:0'); });
     }
     play(DATA.ui.menuAudio);
     return Promise.resolve();
@@ -288,10 +295,10 @@
 
   var PER_PAGE = 6;
   function buildList(page) {
-    var p = uiPanel('#009293');
+    var p = uiPanel(MARCA.floral);
     var pages = Math.max(1, Math.ceil(envList.length / PER_PAGE));
     page = Math.max(0, Math.min(pages - 1, page));
-    uiText(p, 'Outros ambientes', 0, 383, 900, 90, { color: '#323232', size: 0.8 });
+    uiTitulo(p, 'Outros ambientes');
     var items = envList.slice(page * PER_PAGE, page * PER_PAGE + PER_PAGE);
     uiTextButton(p, 'Voltar ao menu', 0, -403, 360, 70, function () { goTo('menu'); });
     if (page > 0) uiTextButton(p, '‹ Anterior', -560, -403, 260, 70, function () { goTo('lista:' + (page - 1)); });
@@ -302,16 +309,11 @@
       var cols = Math.min(3, items.length - row * 3); // linha incompleta fica centralizada
       // deixa um vao no centro: a mira comeca ali e nao deve abrir nada sozinha
       var x = (col - (cols - 1) / 2) * 420, y = row === 0 ? 172 : -172;
-      var card = document.createElement('a-entity');
-      card.setAttribute('geometry', { primitive: 'plane', width: 380 * PX, height: 300 * PX });
-      card.setAttribute('material', { color: ok ? '#dbdbdb' : '#9aa9a9', shader: 'flat' });
-      card.setAttribute('position', (x * PX) + ' ' + (y * PX) + ' 0.01');
-      p.appendChild(card);
-      if (!ok) uiText(card, 'precisa de internet', 0, 35, 360, 203, { color: '#ffffff', background: '#6f7f7f', size: 0.5 });
-      else if (a.thumb) uiImage(card, a.thumb + '?v=' + encodeURIComponent(a.updatedAt || ''), 0, 35, 360, 203, { color: '#ffffff', transparent: false });
-      else uiText(card, a.type === 'photo' ? '360°' : '3D', 0, 35, 360, 203, { color: '#ffffff', background: '#7fb3b4', size: 0.5 });
-      uiText(card, a.name, 0, -110, 360, 56, { color: ok ? '#323232' : '#4a5555', size: 0.62 });
-      if (ok) uiButton(card, function () { goTo('amb:' + a.id); }); // desabilitado: sem clique, nada trava
+      // desabilitado: sem clique, nada trava
+      var card = uiCard(p, x, y, 380, 300, { title: a.name, layout: 'base', disabled: !ok }, ok ? function () { goTo('amb:' + a.id); } : null);
+      if (!ok) uiText(card, 'precisa de internet', 0, 35, 350, 200, { color: MARCA.apoio, background: '#d4d2d6', size: 0.13, weight: '600' });
+      else if (a.thumb) uiImage(card, a.thumb + '?v=' + encodeURIComponent(a.updatedAt || ''), 0, 35, 350, 200, { color: '#ffffff', transparent: false });
+      else uiText(card, a.type === 'photo' ? '360°' : '3D', 0, 35, 350, 200, { color: MARCA.floral, background: MARCA.dusk, size: 0.4, family: 'titulo' });
     }); });
   }
   // Com internet todo ambiente abre. Sem internet, so os que o service worker ja baixou inteiros (sw.js).
@@ -322,7 +324,7 @@
   }
 
   function buildTutorial() {
-    var p = uiPanel('#e9eeee');
+    var p = uiPanel(MARCA.floral);
     var video = document.getElementById('tutorial-video');
     if (!video) {
       video = document.createElement('video');
@@ -342,21 +344,37 @@
     screen.setAttribute('position', '0 ' + (32 * PX) + ' 0.01');
     p.appendChild(screen);
 
-    var img = DATA.ui.images;
-    var playBtn = uiButton(uiImage(p, img['bt-play'], -435, -284, 92, 92, { color: '#e6e6e6' }), function () {
+    var playBtn = uiCard(p, -435, -284, 92, 92, { icon: 'play', variant: 'acao' }, function () {
       if (video.paused) video.play(); else video.pause();
-    }, '#e6e6e6');
-    uiImage(p, img['barra-video'], 45, -284, 800, 14, { color: '#ffffff' });
-    var head = uiImage(p, img['bt-bolinha'], -352, -284, 40, 40, { color: '#ffffff' });
-    var time = uiText(p, '00:00 / 00:00', 590, -284, 220, 40, { color: '#323232', size: 0.75 });
-    uiTextButton(p, 'Avançar', 0, -372, 328, 80, function () { video.pause(); goTo('menu'); }, '#00868a');
+    });
+    // barra de progresso: trilho Dusk Blue 15%, preenchimento Neon Ice e marcador Dusk Blue (x de -352 a 442)
+    var barra = function (cor, w, h, z) {
+      var el = document.createElement('a-entity');
+      el.setAttribute('geometry', { primitive: 'plane', width: w * PX, height: h * PX });
+      el.setAttribute('material', { color: cor, shader: 'flat' });
+      el.setAttribute('position', (45 * PX) + ' ' + (-284 * PX) + ' ' + z);
+      p.appendChild(el);
+      return el;
+    };
+    barra(MARCA.trilho, 794, 12, 0.01);
+    var fill = barra(MARCA.neon, 794, 12, 0.012);
+    fill.object3D.scale.x = 0.0001;
+    var head = document.createElement('a-entity');
+    head.setAttribute('geometry', { primitive: 'circle', radius: 18 * PX });
+    head.setAttribute('material', { color: MARCA.dusk, shader: 'flat' });
+    head.setAttribute('position', (-352 * PX) + ' ' + (-284 * PX) + ' 0.014');
+    p.appendChild(head);
+    var time = uiText(p, '00:00 / 00:00', 590, -284, 220, 40, { color: MARCA.dusk, size: 0.75 });
+    uiTextButton(p, 'Avançar', 0, -372, 328, 80, function () { video.pause(); goTo('menu'); });
 
     var fmt = function (s) { s = Math.floor(s || 0); return ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + (s % 60)).slice(-2); };
     var update = function () {
       var f = video.duration ? video.currentTime / video.duration : 0;
       head.object3D.position.x = (-352 + f * (442 + 352)) * PX;
+      fill.object3D.scale.x = Math.max(0.0001, f);
+      fill.object3D.position.x = (-352 + f * 794 / 2) * PX;
       time.setAttribute('canvas-text', 'text', fmt(video.currentTime) + ' / ' + fmt(video.duration));
-      playBtn.setAttribute('material', 'src', video.paused ? img['bt-play'] : img['bt-pause']);
+      playBtn.setAttribute('canvas-card', 'icon', video.paused ? 'play' : 'pause');
     };
     if (!video.dataset.wired) {
       video.dataset.wired = '1';
