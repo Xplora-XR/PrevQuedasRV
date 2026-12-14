@@ -5,6 +5,6 @@ O app só tinha um ambiente: cada merge na `main` ia direto para https://previne
 ## Consequences
 
 - O fluxo é `feat/* → homologacao → main`. O PR `homologacao → main` usa sempre merge commit, e o workflow `origem-main.yml` barra PRs para a `main` vindos de outra branch. Hotfix também passa pela `homologacao`.
-- O build da Vercel roda `tools/homolog.js`, que muda só a cópia publicada: faixa "HOMOLOGAÇÃO", manifest "PrevQuedas HML" com outra cor (o app instalado não se confunde com o de produção) e `noindex` pelo `vercel.json`. O Pages nunca roda esse script.
+- O build da Vercel roda `tools/homolog.js`, que muda só a cópia publicada: faixa "HOMOLOGAÇÃO", manifest "Previne HML" com ícone e cor âmbar (o app instalado não se confunde com o de produção; issue #36) e `noindex` pelo `vercel.json`. O Pages nunca roda esse script.
 - O plano Hobby da Vercel não permite uso comercial. Ele vale enquanto o projeto é protótipo. No lançamento, a homologação migra para um plano gratuito que aceite uso comercial (por exemplo, Cloudflare Pages) ou para o Vercel Pro.
 - No Hobby, só a conta XPLORA STUDIO XR vê o painel e os logs da Vercel, e a proteção de login dos previews fica desligada para o time conseguir abri-los. Os previews ficam públicos, como o próprio repo.

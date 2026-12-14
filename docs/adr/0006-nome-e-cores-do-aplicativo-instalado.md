@@ -15,4 +15,4 @@ Trocamos agora, enquanto há poucas instalações, porque o rótulo e o ícone n
 ## Consequences
 
 - Quem já instalou vê o rótulo e o ícone mudarem quando o Chrome atualizar o WebAPK, às vezes com um aviso. Não precisa reinstalar, porque a identidade do app é a origem (ADR 0001).
-- O `tools/homolog.js` encontra o `theme-color` e o `<title>` por regex, não por texto exato. Mudar cor ou título de novo não quebra o build da Homologação, que mantém a cor `#c2410c` e o nome "… HML".
+- O `tools/homolog.js` encontra o `theme-color` e o `<title>` por regex, não por texto exato. Mudar cor ou título de novo não quebra o build da Homologação, que usa a cor Amber `#ECA400`, o nome "Previne HML" e o ícone âmbar `icone-homologacao.svg` (issue #36).

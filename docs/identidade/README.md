@@ -26,6 +26,7 @@ Os nomes no Figma têm espaços, acentos e travessão. No repositório eles fora
 | `logo-com-fundo.svg`      | `Logo com Fundo.svg`                                              | Logo completo em quadro 1920 × 1920, fundo Floral White                                                     |
 | `icone-fundo-escuro.svg`  | `icon.svg`                                                        | Ícone do app: símbolo claro sobre Dusk Blue                                                                 |
 | `icone-fundo-claro.svg`   | `icon-1.svg`                                                      | Ícone do app: símbolo sobre Floral White                                                                    |
+| `icone-homologacao.svg`   | —                                                                 | Ícone do app na Homologação: símbolo sobre Amber                                                            |
 | `proporcao-de-cores.svg`  | `Proporção de cores.svg`                                          | Paleta e proporção 60 · 25 · 10 · 5                                                                         |
 | `tipografia.svg`          | `Group 6.svg`                                                     | Funnel Display (títulos) e Plus Jakarta Sans (textos)                                                       |
 | `exemplo-tela-inicio.svg` | `Exemplo de tela — Início.svg`                                    | Exemplo de tela aplicando a identidade                                                                      |
@@ -59,5 +60,6 @@ Texto de apoio: `#484848`. Títulos e subtítulos em **Funnel Display**; textos 
 - **O que vai para `public/`:** só o que o app usa (SVGs em `public/assets/marca/`, fontes em `public/assets/fontes/`, ícones PNG em `public/assets/ui/`). O `tools/pwa.js` coloca no pré-cache tudo que está em `public/`, então originais e referências não vão para lá.
 - **Fontes:** self-hosted (woff2, latin + latin-ext), nunca por CDN: o Aplicativo instalado funciona offline (ADR 0001).
 - **Ícones:** os PNGs do manifest são gerados a partir de `icone-*.svg`. Para o ícone maskable, use fundo sem cantos arredondados e o símbolo ~4% menor: no `icon.svg` atual, o canto direito da base fica um pouco fora da zona segura.
-- **Cores do manifest e da Homologação:** ao trocar `theme_color` ou `<title>` no `index.html`, atualize também o `tools/homolog.js`, que procura esses trechos pelo texto exato.
+- **Ícones da Homologação:** os PNGs ficam em `docs/identidade/homologacao/`, fora de `public/`, para a produção não levá-los no pré-cache. Só no build da Vercel, o `tools/homolog.js` copia esses PNGs por cima dos `icone-*.png`. Os ícones `any` saem do `icone-homologacao.svg` como ele está; o maskable sai sem `rx` e com o símbolo a 96%, como o de produção. Ao trocar o SVG, gere de novo os três PNGs, com os mesmos nomes e tamanhos dos de `public/assets/marca/`.
+- **Cores do manifest e da Homologação:** ao trocar `theme_color` ou `<title>` no `index.html`, confira o `tools/homolog.js`, que troca esses trechos por regex e falha no build da Vercel se não os encontrar.
 - Depois de mexer em `public/`, rode `npm run pwa`.

@@ -24,7 +24,7 @@ O App do visitante fica no ar em dois lugares:
 | **Branch** | `main` | `homologacao` |
 | **Hospedagem** | GitHub Pages | Vercel |
 | **Para quem** | Visitantes (público) | Equipe e cliente, para aprovar mudanças antes da Produção |
-| **Como saber qual é** | — | Faixa "HOMOLOGAÇÃO" no topo; app instalado se chama "PrevQuedas HML" |
+| **Como saber qual é** | — | Faixa âmbar "HOMOLOGAÇÃO" no topo; app instalado tem ícone âmbar e se chama "Previne HML" |
 
 Toda mudança passa primeiro pela Homologação e só depois vai para a Produção. Cada PR também ganha um Preview na Vercel.
 As regras estão em [Como contribuir](docs/DESENVOLVIMENTO.md#como-contribuir-homologação-e-produção).

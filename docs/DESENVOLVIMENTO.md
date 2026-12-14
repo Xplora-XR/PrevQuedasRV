@@ -85,8 +85,8 @@ Homologação. Não é preciso login na Vercel.
 **4. Valide na Homologação**
 
 Depois do merge, a Vercel publica a `homologacao` em poucos minutos. É ali que o cliente e os profissionais de saúde aprovam
-funcionalidades e Ambientes. A Homologação é diferente da Produção de propósito: faixa "HOMOLOGAÇÃO", título `[HML]`, o
-Aplicativo instalado se chama "PrevQuedas HML" e tem outra cor, e os buscadores não indexam o site (`noindex`). Quem faz
+funcionalidades e Ambientes. A Homologação é diferente da Produção de propósito: faixa âmbar "HOMOLOGAÇÃO", título
+"Homologação · Previne Quedas VR", o Aplicativo instalado se chama "Previne HML" e tem ícone e cor âmbar, e os buscadores não indexam o site (`noindex`). Quem faz
 isso é o `tools/homolog.js`, que só roda no build da Vercel. Não rode ele localmente: ele recusa e sairia sujando arquivos.
 
 **5. Leve para a Produção**
