@@ -949,10 +949,21 @@ $$('#add-tabs button').forEach((b) => b.addEventListener('click', () => {
   $$('#add-tabs button').forEach((x) => x.classList.toggle('on', x === b));
   $$('#dlg-add .tab').forEach((t) => { t.hidden = t.dataset.tab !== b.dataset.tab; });
 }));
+// Compressões que o GLTFLoader do app ainda não abre (Meshopt abre: vendor/meshopt_decoder.js)
+const GLB_SEM_SUPORTE = { KHR_draco_mesh_compression: 'Draco', KHR_texture_basisu: 'KTX2 (Basis) nas texturas' };
+// Lê só o JSON do .glb, sem carregar o modelo, para avisar antes de enviar
+async function extensoesGlb(f) {
+  const dv = new DataView(await f.slice(0, 20).arrayBuffer());
+  if (dv.byteLength < 20 || dv.getUint32(0, true) !== 0x46546c67 || dv.getUint32(16, true) !== 0x4e4f534a) throw new Error('o arquivo não é um .glb válido');
+  const json = JSON.parse(await f.slice(20, 20 + dv.getUint32(12, true)).text());
+  return json.extensionsRequired || [];
+}
 $('#glb-file').addEventListener('change', async (e) => {
   const f = e.target.files[0]; e.target.value = '';
   if (!f) return;
   try {
+    const falta = (await extensoesGlb(f)).filter((x) => GLB_SEM_SUPORTE[x]).map((x) => GLB_SEM_SUPORTE[x]);
+    if (falta.length) throw new Error('o modelo usa compressão ' + falta.join(' e ') + ', que o app ainda não abre. Exporte com Meshopt ou sem compressão.');
     toast('Enviando modelo…');
     const base = f.name.replace(/\.glb$/i, '').replace(/[^\w-]+/g, '-').slice(0, 40) || 'modelo';
     const res = await api.upload(envId, 'modelo-' + base + '-' + E.uid() + '.glb', f);

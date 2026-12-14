@@ -42,7 +42,7 @@ O servidor é Node puro, **sem dependências**.
 npm start            # node tools/server.js -> http://localhost:8080 (não precisa de npm install)
 npm run phone        # adb reverse tcp:8080 + servidor (testar no Android via USB)
 npm install          # só para o comando abaixo (baixa o aframe/three)
-npm run vendor       # recopia OrbitControls/TransformControls para public/vendor/three-addons
+npm run vendor       # recopia OrbitControls/TransformControls para public/vendor/three-addons e o decodificador Meshopt para public/vendor/meshopt_decoder.js
 ```
 
 ### Como contribuir: Homologação e Produção
@@ -153,7 +153,7 @@ URLs úteis:
 │  ├─ TUTORIAL.md               manual de uso
 │  └─ img/                      prints usados nos docs
 ├─ tools/
-│  ├─ vendor-addons.js          copia addons do three + gera o "shim" three.js para o import map
+│  ├─ vendor-addons.js          copia addons do three + gera o "shim" three.js para o import map + decodificador Meshopt
 │  └─ server.js                 servidor estático + API do editor (sem dependências)
 └─ public/                      tudo que vai para o celular/APK
    ├─ index.html                app do visitante

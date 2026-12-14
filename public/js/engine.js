@@ -184,6 +184,8 @@
 
   // ------------------------------------------------------------------ modelos glTF
   var gltfLoader = new THREE.GLTFLoader();
+  // .glb comprimidos com Meshopt (gltfpack, gltf-transform): decodificador local em vendor/ (sem CDN, ADR 0001)
+  if (window.MeshoptDecoder) gltfLoader.setMeshoptDecoder(window.MeshoptDecoder);
   var gltfCache = {};
   function loadGltf(url) {
     if (!gltfCache[url]) {

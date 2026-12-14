@@ -8,7 +8,7 @@
  * faz o navegador instalar este service worker de novo.
  */
 // pwa:inicio (gerado, nao edite a mao)
-const VERSAO = "55b6c20989a6";
+const VERSAO = "5fad9180b203";
 const ARQUIVOS = [
  "assets/audio/escolha-cena.mp3",
  "assets/audio/prev-ban-barras.mp3",
@@ -84,7 +84,8 @@ const ARQUIVOS = [
  "js/components.js",
  "js/engine.js",
  "manifest.json",
- "vendor/aframe.min.js"
+ "vendor/aframe.min.js",
+ "vendor/meshopt_decoder.js"
 ];
 // pwa:fim
 
