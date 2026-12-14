@@ -254,7 +254,7 @@ Atalhos (ignorados enquanto se digita num campo):
   "published": true,                        // aparece em "Outros ambientes" no app
   "thumb": "ambientes/<id>/arquivos/miniatura.jpg",
   "updatedAt": "2026-11-08T21:26:12.124Z",  // definido pelo servidor
-  "background": "#9fb6bf",
+  "background": "#3d4973",
   "brightness": 1,                          // multiplicador das luzes
   "camera": { "position": [0, 1.6, 1.2], "yaw": 180 },     // ou { position, rotation: [qx,qy,qz,qw] }
   "intro": { "text": "…", "audio": null },  // narração ao entrar

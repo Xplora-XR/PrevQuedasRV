@@ -101,7 +101,7 @@
       source: key,
       lighting: 'unity',
       ambient: s.ambient,
-      background: '#9fb6bf',
+      background: BRAND.dusk,
       brightness: 1,
       camera: s.camera && s.camera.length ? cameraFromChain(s.camera) : { position: [0, EYE, 0], yaw: 0 },
       intro: { text: '', audio: (s.autoplay || [])[0] || null },
@@ -111,7 +111,7 @@
 
   function newRoomEnv(name, w, d, h) {
     return {
-      type: 'model', name: name || 'Novo cômodo', lighting: 'room', background: '#9fb6bf', brightness: 1,
+      type: 'model', name: name || 'Novo cômodo', lighting: 'room', background: BRAND.dusk, brightness: 1,
       room: { width: w || 4, depth: d || 4, height: h || 2.7, floorColor: '#c8b59a', wallColor: '#e8e4dc', floorTexture: 'lajota-madeira-gimp', ceiling: true },
       camera: { position: [0, EYE, (d || 4) / 2 - 0.6], yaw: 180 },
       intro: { text: '', audio: null },

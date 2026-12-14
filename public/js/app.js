@@ -68,7 +68,7 @@
     var p = pos.clone().add(dir.clone().multiplyScalar(1.3));
     p.y -= 0.12;
     panel = document.createElement('a-entity');
-    var k = E.KINDS[kind] || { color: MARCA.dusk };
+    var k = E.KINDS[kind] || { color: BRAND.dusk };
     var selo = kind === 'risco' || kind === 'prevencao' ? k.label : '';
     panel.setAttribute('text-panel', { title: title || '', text: text || '', accent: k.color, label: selo, width: 0.85 });
     panel.setAttribute('position', p.toArray().join(' '));
@@ -201,7 +201,7 @@
     anchorHead = env.type === 'photo'; // foto 360: o centro da foto acompanha a cabeca
     return E.build(env, { world: world, rig: rig.object3D, onActivate: onActivate }).then(function () {
       if (token !== loadToken) return;
-      sceneEl.setAttribute('background', 'color', env.background || '#9fb6bf');
+      sceneEl.setAttribute('background', 'color', env.background || BRAND.dusk);
       if (env.intro) {
         if (env.intro.audio) play(env.intro.audio);
         if (env.intro.text) setTimeout(function () { if (token === loadToken) showPanel(env.name, env.intro.text, 'info'); }, 300);
@@ -216,7 +216,7 @@
   // Telas em painel Floral White sobre o fundo Dusk Blue da cena (DESIGN.md, UI 3D)
   function uiPanel(color) {
     resetRig();
-    sceneEl.setAttribute('background', 'color', MARCA.dusk);
+    sceneEl.setAttribute('background', 'color', BRAND.dusk);
     var p = document.createElement('a-entity');
     // No Unity o canvas fica em z=+5 e a camera olha para +Z; aqui o rig tambem olha para +Z
     p.setAttribute('position', '0 ' + E.EYE + ' 5'); // na altura dos olhos
@@ -248,10 +248,10 @@
   }
   // olhar para o botão acende o Neon Ice (estado de interação da marca)
   function uiTextButton(parent, text, x, y, w, h, onClick) {
-    var el = uiText(parent, text, x, y, w, h, { color: MARCA.floral, background: MARCA.dusk, radius: 0.3, size: 0.46 });
+    var el = uiText(parent, text, x, y, w, h, { color: BRAND.floral, background: BRAND.dusk, radius: 0.3, size: 0.46 });
     el.classList.add('clickable');
-    el.addEventListener('mouseenter', function () { el.setAttribute('canvas-text', { color: MARCA.dusk, background: MARCA.neon }); el.object3D.scale.setScalar(1.06); });
-    el.addEventListener('mouseleave', function () { el.setAttribute('canvas-text', { color: MARCA.floral, background: MARCA.dusk }); el.object3D.scale.setScalar(1); });
+    el.addEventListener('mouseenter', function () { el.setAttribute('canvas-text', { color: BRAND.dusk, background: BRAND.neon }); el.object3D.scale.setScalar(1.06); });
+    el.addEventListener('mouseleave', function () { el.setAttribute('canvas-text', { color: BRAND.floral, background: BRAND.dusk }); el.object3D.scale.setScalar(1); });
     el.addEventListener('click', onClick);
     return el;
   }
@@ -269,24 +269,24 @@
     return el;
   }
   function uiTitulo(parent, text) {
-    return uiText(parent, text, 0, 370, 1100, 100, { color: MARCA.dusk, size: 0.72, family: 'titulo' });
+    return uiText(parent, text, 0, 370, 1100, 100, { color: BRAND.dusk, size: 0.72, family: 'display' });
   }
 
   function buildMenu() {
-    var p = uiPanel(MARCA.floral);
+    var p = uiPanel(BRAND.floral);
     var shift = envList.length ? -170 : 0;
     uiTitulo(p, 'Escolha uma cena:');
     uiImage(p, 'assets/marca/logo.svg', 0, -390, 224, 70); // 1760 x 549
     var cena = function (x, y, tipo, comodo, icon, destino) {
-      uiCard(p, x, y, 250, 250, { label: tipo === 'prevencao' ? 'PREVENÇÃO' : 'RISCOS', selo: tipo, icon: icon, title: comodo }, function () { goTo(destino); });
+      uiCard(p, x, y, 250, 250, { label: tipo === 'prevencao' ? 'PREVENÇÃO' : 'RISCOS', badge: tipo, icon: icon, title: comodo }, function () { goTo(destino); });
     };
     // vão entre as linhas: a mira começa no centro e não deve abrir nada sozinha
-    cena(shift - 150, 152, 'prevencao', 'Quarto', 'cama', 2);
-    cena(shift + 150, 152, 'prevencao', 'Banheiro', 'vaso', 4);
-    cena(shift - 150, -152, 'risco', 'Quarto', 'cama', 3);
-    cena(shift + 150, -152, 'risco', 'Banheiro', 'vaso', 5);
+    cena(shift - 150, 152, 'prevencao', 'Quarto', 'bed', 2);
+    cena(shift + 150, 152, 'prevencao', 'Banheiro', 'toilet', 4);
+    cena(shift - 150, -152, 'risco', 'Quarto', 'bed', 3);
+    cena(shift + 150, -152, 'risco', 'Banheiro', 'toilet', 5);
     if (envList.length) {
-      uiCard(p, 420, 0, 300, 570, { icon: 'casas', title: 'Outros\nambientes', sub: envList.length + (envList.length === 1 ? ' disponível' : ' disponíveis') },
+      uiCard(p, 420, 0, 300, 570, { icon: 'houses', title: 'Outros\nambientes', sub: envList.length + (envList.length === 1 ? ' disponível' : ' disponíveis') },
         function () { goTo('lista:0'); });
     }
     play(DATA.ui.menuAudio);
@@ -295,7 +295,7 @@
 
   var PER_PAGE = 6;
   function buildList(page) {
-    var p = uiPanel(MARCA.floral);
+    var p = uiPanel(BRAND.floral);
     var pages = Math.max(1, Math.ceil(envList.length / PER_PAGE));
     page = Math.max(0, Math.min(pages - 1, page));
     uiTitulo(p, 'Outros ambientes');
@@ -310,10 +310,10 @@
       // deixa um vao no centro: a mira comeca ali e nao deve abrir nada sozinha
       var x = (col - (cols - 1) / 2) * 420, y = row === 0 ? 172 : -172;
       // desabilitado: sem clique, nada trava
-      var card = uiCard(p, x, y, 380, 300, { title: a.name, layout: 'base', disabled: !ok }, ok ? function () { goTo('amb:' + a.id); } : null);
-      if (!ok) uiText(card, 'precisa de internet', 0, 35, 350, 200, { color: MARCA.apoio, background: '#d4d2d6', size: 0.13, weight: '600' });
+      var card = uiCard(p, x, y, 380, 300, { title: a.name, layout: 'bottom', disabled: !ok }, ok ? function () { goTo('amb:' + a.id); } : null);
+      if (!ok) uiText(card, 'precisa de internet', 0, 35, 350, 200, { color: BRAND.muted, background: '#d4d2d6', size: 0.13, weight: '600' });
       else if (a.thumb) uiImage(card, a.thumb + '?v=' + encodeURIComponent(a.updatedAt || ''), 0, 35, 350, 200, { color: '#ffffff', transparent: false });
-      else uiText(card, a.type === 'photo' ? '360°' : '3D', 0, 35, 350, 200, { color: MARCA.floral, background: MARCA.dusk, size: 0.4, family: 'titulo' });
+      else uiText(card, a.type === 'photo' ? '360°' : '3D', 0, 35, 350, 200, { color: BRAND.floral, background: BRAND.dusk, size: 0.4, family: 'display' });
     }); });
   }
   // Com internet todo ambiente abre. Sem internet, so os que o service worker ja baixou inteiros (sw.js).
@@ -324,7 +324,7 @@
   }
 
   function buildTutorial() {
-    var p = uiPanel(MARCA.floral);
+    var p = uiPanel(BRAND.floral);
     var video = document.getElementById('tutorial-video');
     if (!video) {
       video = document.createElement('video');
@@ -344,7 +344,7 @@
     screen.setAttribute('position', '0 ' + (32 * PX) + ' 0.01');
     p.appendChild(screen);
 
-    var playBtn = uiCard(p, -435, -284, 92, 92, { icon: 'play', variant: 'acao' }, function () {
+    var playBtn = uiCard(p, -435, -284, 92, 92, { icon: 'play', variant: 'action' }, function () {
       if (video.paused) video.play(); else video.pause();
     });
     // barra de progresso: trilho Dusk Blue 15%, preenchimento Neon Ice e marcador Dusk Blue (x de -352 a 442)
@@ -356,15 +356,15 @@
       p.appendChild(el);
       return el;
     };
-    barra(MARCA.trilho, 794, 12, 0.01);
-    var fill = barra(MARCA.neon, 794, 12, 0.012);
+    barra(BRAND.track, 794, 12, 0.01);
+    var fill = barra(BRAND.neon, 794, 12, 0.012);
     fill.object3D.scale.x = 0.0001;
     var head = document.createElement('a-entity');
     head.setAttribute('geometry', { primitive: 'circle', radius: 18 * PX });
-    head.setAttribute('material', { color: MARCA.dusk, shader: 'flat' });
+    head.setAttribute('material', { color: BRAND.dusk, shader: 'flat' });
     head.setAttribute('position', (-352 * PX) + ' ' + (-284 * PX) + ' 0.014');
     p.appendChild(head);
-    var time = uiText(p, '00:00 / 00:00', 590, -284, 220, 40, { color: MARCA.dusk, size: 0.75 });
+    var time = uiText(p, '00:00 / 00:00', 590, -284, 220, 40, { color: BRAND.dusk, size: 0.75 });
     uiTextButton(p, 'Avançar', 0, -372, 328, 80, function () { video.pause(); goTo('menu'); });
 
     var fmt = function (s) { s = Math.floor(s || 0); return ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + (s % 60)).slice(-2); };

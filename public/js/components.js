@@ -1,26 +1,26 @@
 /* global AFRAME, THREE */
 
 /* Identidade visual (docs/identidade/, DESIGN.md): os mesmos tokens do css/app.css, para a UI 3D. */
-var MARCA = window.MARCA = {
+var BRAND = window.BRAND = {
   floral: '#fffaf3', // fundos
   dusk: '#3d4973', // texto, ícones, ação principal
   neon: '#47e2e4', // interação: mira, foco, progresso; nunca texto sobre fundo claro
   amber: '#eca400', // só no logo
-  apoio: '#484848', // texto de apoio
-  trilho: '#e2dfe0', // Dusk Blue a 15% sobre Floral White (opaco)
-  titulo: '"Funnel Display", system-ui, sans-serif',
-  texto: '"Plus Jakarta Sans", system-ui, sans-serif'
+  muted: '#484848', // texto de apoio
+  track: '#e2dfe0', // Dusk Blue a 15% sobre Floral White (opaco)
+  display: '"Funnel Display", system-ui, sans-serif',
+  body: '"Plus Jakarta Sans", system-ui, sans-serif'
 };
 // O canvas não espera o @font-face: carrega as fontes da marca (do css/app.css) e redesenha quando chegam.
-MARCA.fontesProntas = !document.fonts;
-MARCA.fontes = (document.fonts ? Promise.all([
+BRAND.fontsReady = !document.fonts;
+BRAND.fonts = (document.fonts ? Promise.all([
   document.fonts.load('700 32px "Funnel Display"', 'Aãç'),
   document.fonts.load('400 32px "Plus Jakarta Sans"', 'Aãç')
-]) : Promise.resolve()).then(function () { MARCA.fontesProntas = true; }, function () { MARCA.fontesProntas = true; });
-function redesenharComFonte(comp) {
-  if (MARCA.fontesProntas || comp.esperaFonte) return;
-  comp.esperaFonte = true;
-  MARCA.fontes.then(function () { if (comp.el.components[comp.attrName] === comp) comp.update(comp.data); });
+]) : Promise.resolve()).then(function () { BRAND.fontsReady = true; }, function () { BRAND.fontsReady = true; });
+function redrawWhenFontsLoad(comp) {
+  if (BRAND.fontsReady || comp.waitingFonts) return;
+  comp.waitingFonts = true;
+  BRAND.fonts.then(function () { if (comp.el.components[comp.attrName] === comp) comp.update(comp.data); });
 }
 
 /* Texto desenhado num canvas (suporta acentos, funciona offline, sem fontes MSDF). */
@@ -34,7 +34,7 @@ AFRAME.registerComponent('canvas-text', {
     background: { default: '' },
     radius: { default: 0 },     // fracao da altura (cantos arredondados)
     weight: { default: '700' },
-    family: { default: 'texto' }, // 'texto' (Plus Jakarta Sans) ou 'titulo' (Funnel Display)
+    family: { default: 'body' }, // 'body' (Plus Jakarta Sans) ou 'display' (Funnel Display)
     align: { default: 'center' }
   },
   init: function () {
@@ -63,8 +63,8 @@ AFRAME.registerComponent('canvas-text', {
     ctx.fillStyle = d.color;
     // diminui a fonte ate o texto caber na largura
     var px = Math.round(h * d.size);
-    var familia = d.family === 'titulo' ? MARCA.titulo : MARCA.texto;
-    var font = function () { return d.weight + ' ' + px + 'px ' + familia; };
+    var family = d.family === 'display' ? BRAND.display : BRAND.body;
+    var font = function () { return d.weight + ' ' + px + 'px ' + family; };
     ctx.font = font();
     while (px > 8 && ctx.measureText(d.text).width > w * 0.94) { px -= 2; ctx.font = font(); }
     ctx.textBaseline = 'middle';
@@ -73,7 +73,7 @@ AFRAME.registerComponent('canvas-text', {
     ctx.fillText(d.text, x, h / 2);
     this.texture.needsUpdate = true;
     this.mesh.scale.set(d.width, d.height, 1);
-    redesenharComFonte(this);
+    redrawWhenFontsLoad(this);
   },
   remove: function () {
     this.texture.dispose();
@@ -88,21 +88,21 @@ AFRAME.registerComponent('fuse-ring', {
   init: function () {
     var el = this.el;
     // contorno Dusk Blue em volta da mira Neon Ice: contraste sobre paredes claras e fotos (como o foco do app)
-    var borda = document.createElement('a-entity');
-    borda.setAttribute('geometry', 'primitive: ring; radiusInner: 0.009; radiusOuter: 0.0235');
-    borda.setAttribute('material', 'color: ' + MARCA.dusk + '; shader: flat; depthTest: false; transparent: true; opacity: 0.85');
-    borda.setAttribute('position', '0 0 -0.001');
-    el.appendChild(borda);
+    var outline = document.createElement('a-entity');
+    outline.setAttribute('geometry', 'primitive: ring; radiusInner: 0.009; radiusOuter: 0.0235');
+    outline.setAttribute('material', 'color: ' + BRAND.dusk + '; shader: flat; depthTest: false; transparent: true; opacity: 0.85');
+    outline.setAttribute('position', '0 0 -0.001');
+    el.appendChild(outline);
     // trilho do progresso, só enquanto a mira está fixada
-    var trilho = document.createElement('a-entity');
-    trilho.setAttribute('geometry', 'primitive: ring; radiusInner: 0.0235; radiusOuter: 0.034');
-    trilho.setAttribute('material', 'color: ' + MARCA.dusk + '; shader: flat; depthTest: false; transparent: true; opacity: 0.6');
-    trilho.setAttribute('position', '0 0 -0.001');
-    trilho.object3D.visible = false;
-    el.appendChild(trilho);
+    var track = document.createElement('a-entity');
+    track.setAttribute('geometry', 'primitive: ring; radiusInner: 0.0235; radiusOuter: 0.034');
+    track.setAttribute('material', 'color: ' + BRAND.dusk + '; shader: flat; depthTest: false; transparent: true; opacity: 0.6');
+    track.setAttribute('position', '0 0 -0.001');
+    track.object3D.visible = false;
+    el.appendChild(track);
     var ring = this.ring = document.createElement('a-entity');
     ring.setAttribute('geometry', 'primitive: ring; radiusInner: 0.025; radiusOuter: 0.0325; thetaLength: 0; thetaStart: 90');
-    ring.setAttribute('material', 'color: ' + MARCA.neon + '; shader: flat; depthTest: false; transparent: true');
+    ring.setAttribute('material', 'color: ' + BRAND.neon + '; shader: flat; depthTest: false; transparent: true');
     ring.setAttribute('scale', '-1 1 1'); // cresce no sentido horario
     el.appendChild(ring);
     var dur = el.getAttribute('cursor').fuseTimeout;
@@ -113,8 +113,8 @@ AFRAME.registerComponent('fuse-ring', {
       var p = Math.min(1, (t - start) / dur);
       ring.setAttribute('geometry', 'thetaLength', Math.max(0.01, p * 360));
     };
-    el.addEventListener('fusing', function () { start = self.el.sceneEl.time; trilho.object3D.visible = true; el.setAttribute('scale', '1.4 1.4 1.4'); });
-    var reset = function () { start = null; trilho.object3D.visible = false; ring.setAttribute('geometry', 'thetaLength', 0.01); el.setAttribute('scale', '1 1 1'); };
+    el.addEventListener('fusing', function () { start = self.el.sceneEl.time; track.object3D.visible = true; el.setAttribute('scale', '1.4 1.4 1.4'); });
+    var reset = function () { start = null; track.object3D.visible = false; ring.setAttribute('geometry', 'thetaLength', 0.01); el.setAttribute('scale', '1 1 1'); };
     el.addEventListener('mouseleave', reset);
     el.addEventListener('click', reset);
   }
@@ -195,23 +195,23 @@ AFRAME.registerComponent('text-panel', {
   },
   update: function () {
     var d = this.data;
-    var W = 900, pad = 48, barra = 16, titleSize = 54, bodySize = 40, lineH = 56, seloH = 52;
-    var esq = barra + pad - 8; // texto começa depois da barra do tipo
+    var W = 900, pad = 48, bar = 16, titleSize = 54, bodySize = 40, lineH = 56, badgeH = 52;
+    var left = bar + pad - 8; // texto começa depois da barra do tipo
     var ctx = this.canvas.getContext('2d');
-    ctx.font = '400 ' + bodySize + 'px ' + MARCA.texto;
+    ctx.font = '400 ' + bodySize + 'px ' + BRAND.body;
     var lines = [];
     String(d.text || '').split(/\n/).forEach(function (para) {
       var words = para.split(/\s+/).filter(Boolean), line = '';
       if (!words.length) { lines.push(''); return; }
       words.forEach(function (w) {
         var t = line ? line + ' ' + w : w;
-        if (ctx.measureText(t).width > W - esq - pad && line) { lines.push(line); line = w; } else line = t;
+        if (ctx.measureText(t).width > W - left - pad && line) { lines.push(line); line = w; } else line = t;
       });
       lines.push(line);
     });
     if (lines.length > 14) { lines = lines.slice(0, 14); lines[13] += '…'; }
     var hasTitle = !!d.title, hasLabel = !!d.label;
-    var H = pad * 2 + (hasLabel ? seloH + 16 : 0) + (hasTitle ? titleSize + 18 : 0) + lines.length * lineH - (lines.length ? lineH - bodySize : 0);
+    var H = pad * 2 + (hasLabel ? badgeH + 16 : 0) + (hasTitle ? titleSize + 18 : 0) + lines.length * lineH - (lines.length ? lineH - bodySize : 0);
     this.canvas.width = W; this.canvas.height = Math.max(H, 120);
     H = this.canvas.height;
     ctx = this.canvas.getContext('2d');
@@ -219,37 +219,37 @@ AFRAME.registerComponent('text-panel', {
     ctx.save();
     ctx.beginPath();
     if (ctx.roundRect) ctx.roundRect(0, 0, W, H, 32); else ctx.rect(0, 0, W, H);
-    ctx.fillStyle = MARCA.floral;
+    ctx.fillStyle = BRAND.floral;
     ctx.fill();
     ctx.clip();
     ctx.fillStyle = d.accent;
-    ctx.fillRect(0, 0, barra, H);
+    ctx.fillRect(0, 0, bar, H);
     ctx.restore();
     var y = pad;
     ctx.textBaseline = 'top';
     if (hasLabel) {
-      ctx.font = '700 32px ' + MARCA.texto;
+      ctx.font = '700 32px ' + BRAND.body;
       var lw = ctx.measureText(d.label).width + 40;
       ctx.fillStyle = d.accent;
       ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(esq, y, lw, seloH, seloH / 2); else ctx.rect(esq, y, lw, seloH);
+      if (ctx.roundRect) ctx.roundRect(left, y, lw, badgeH, badgeH / 2); else ctx.rect(left, y, lw, badgeH);
       ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.textBaseline = 'middle';
-      ctx.fillText(d.label, esq + 20, y + seloH / 2 + 1);
+      ctx.fillText(d.label, left + 20, y + badgeH / 2 + 1);
       ctx.textBaseline = 'top';
-      y += seloH + 16;
+      y += badgeH + 16;
     }
     if (hasTitle) {
-      ctx.fillStyle = MARCA.dusk; ctx.font = '700 ' + titleSize + 'px ' + MARCA.titulo;
-      ctx.fillText(d.title, esq, y, W - esq - pad);
+      ctx.fillStyle = BRAND.dusk; ctx.font = '700 ' + titleSize + 'px ' + BRAND.display;
+      ctx.fillText(d.title, left, y, W - left - pad);
       y += titleSize + 18;
     }
-    ctx.fillStyle = MARCA.dusk; ctx.font = '400 ' + bodySize + 'px ' + MARCA.texto;
-    lines.forEach(function (l) { ctx.fillText(l, esq, y); y += lineH; });
+    ctx.fillStyle = BRAND.dusk; ctx.font = '400 ' + bodySize + 'px ' + BRAND.body;
+    lines.forEach(function (l) { ctx.fillText(l, left, y); y += lineH; });
     this.texture.needsUpdate = true;
     this.mesh.scale.set(d.width, d.width * H / W, 1);
-    redesenharComFonte(this);
+    redrawWhenFontsLoad(this);
   },
   remove: function () {
     this.texture.dispose(); this.material.dispose(); this.mesh.geometry.dispose();
@@ -266,7 +266,7 @@ AFRAME.registerComponent('look-down-menu', {
   schema: { enabled: { default: false }, pitch: { default: -70 } },
   init: function () {
     var b = this.button = document.createElement('a-entity');
-    b.setAttribute('canvas-text', { text: '☰  Menu', width: 0.36, height: 0.13, size: 0.55, color: MARCA.floral, background: MARCA.dusk, radius: 0.5 });
+    b.setAttribute('canvas-text', { text: '☰  Menu', width: 0.36, height: 0.13, size: 0.55, color: BRAND.floral, background: BRAND.dusk, radius: 0.5 });
     b.object3D.visible = false;
     this.el.appendChild(b);
     var self = this;
@@ -305,25 +305,25 @@ AFRAME.registerComponent('look-down-menu', {
  * Cartão desenhado em canvas (Menu, Outros ambientes, tutorial): fundo Floral White, contorno Dusk Blue,
  * faixa com o tipo, ícone de traço, título e subtítulo. Olhar para ele (hover) acende o contorno Neon Ice.
  */
-var ICONES = { // traço em grade 24 x 24, como os ícones do app (DESIGN.md, Shapes)
-  cama: ['M3 6v12', 'M3 15h18', 'M21 18v-5.5a2.5 2.5 0 0 0-2.5-2.5H10v5', 'M8 11.5a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0'],
-  vaso: ['M8.5 3h7v6h-7z', 'M4 9h16c0 3.9-3.1 7-7 7h-2c-3.9 0-7-3.1-7-7z', 'M8.5 16l-1 5h9l-1-5'],
-  casas: ['M3 11l5-4.5 5 4.5', 'M4.5 10v8h7v-8', 'M13 8.5l4-3.5 4 3.5', 'M14.5 7.5V18H20V7.5'],
+var ICONS = { // traço em grade 24 x 24, como os ícones do app (DESIGN.md, Shapes)
+  bed: ['M3 6v12', 'M3 15h18', 'M21 18v-5.5a2.5 2.5 0 0 0-2.5-2.5H10v5', 'M8 11.5a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0'],
+  toilet: ['M8.5 3h7v6h-7z', 'M4 9h16c0 3.9-3.1 7-7 7h-2c-3.9 0-7-3.1-7-7z', 'M8.5 16l-1 5h9l-1-5'],
+  houses: ['M3 11l5-4.5 5 4.5', 'M4.5 10v8h7v-8', 'M13 8.5l4-3.5 4 3.5', 'M14.5 7.5V18H20V7.5'],
   play: ['M8 5.5v13l10.5-6.5z'],
   pause: ['M8.5 5.5v13', 'M15.5 5.5v13']
 };
-var SELOS = { risco: { cor: '#d93b3b', simbolo: '!' }, prevencao: { cor: '#2e9e5b', simbolo: '✓' } }; // = E.KINDS
+var BADGES = { risco: { color: '#d93b3b', symbol: '!' }, prevencao: { color: '#2e9e5b', symbol: '✓' } }; // = E.KINDS
 AFRAME.registerComponent('canvas-card', {
   schema: {
     width: { default: 1 }, // metros
     height: { default: 1 },
     label: { type: 'string' }, // faixa do topo (vazio = sem faixa)
-    selo: { default: '' }, // 'risco' | 'prevencao': círculo com o símbolo do tipo na faixa
-    icon: { default: '' }, // chave de ICONES
+    badge: { default: '' }, // 'risco' | 'prevencao': círculo com o símbolo do tipo na faixa
+    icon: { default: '' }, // chave de ICONS
     title: { type: 'string' }, // aceita \n
     sub: { type: 'string' },
-    layout: { default: 'centro' }, // 'centro' | 'base' (só o título, embaixo: a miniatura fica por cima)
-    variant: { default: '' }, // 'acao': preenchido em Dusk Blue com ícone Floral White (botão de play)
+    layout: { default: 'center' }, // 'center' | 'bottom' (só o título, embaixo: a miniatura fica por cima)
+    variant: { default: '' }, // 'action': preenchido em Dusk Blue com ícone Floral White (botão de play)
     hover: { default: false },
     disabled: { default: false }
   },
@@ -343,70 +343,70 @@ AFRAME.registerComponent('canvas-card', {
     var u = Math.min(W, H) / 100;
     var ctx = this.canvas.getContext('2d');
     ctx.clearRect(0, 0, W, H);
-    var r = 7 * u, borda = d.hover ? 4 * u : 1.2 * u, m = 2.5 * u; // margem: o contorno de hover cabe no canvas
-    var forma = function () { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(m, m, W - 2 * m, H - 2 * m, r); else ctx.rect(m, m, W - 2 * m, H - 2 * m); };
-    forma();
-    var acao = d.variant === 'acao';
-    ctx.fillStyle = acao ? (d.hover ? MARCA.neon : MARCA.dusk) : d.disabled ? MARCA.trilho : MARCA.floral;
+    var r = 7 * u, border = d.hover ? 4 * u : 1.2 * u, m = 2.5 * u; // margem: o contorno de hover cabe no canvas
+    var shape = function () { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(m, m, W - 2 * m, H - 2 * m, r); else ctx.rect(m, m, W - 2 * m, H - 2 * m); };
+    shape();
+    var action = d.variant === 'action';
+    ctx.fillStyle = action ? (d.hover ? BRAND.neon : BRAND.dusk) : d.disabled ? BRAND.track : BRAND.floral;
     ctx.fill();
     var y0 = 0;
     if (d.label) {
       var fh = 17 * u;
-      ctx.save(); forma(); ctx.clip();
-      ctx.fillStyle = MARCA.dusk; ctx.fillRect(0, 0, W, m + fh);
+      ctx.save(); shape(); ctx.clip();
+      ctx.fillStyle = BRAND.dusk; ctx.fillRect(0, 0, W, m + fh);
       ctx.restore();
-      ctx.fillStyle = MARCA.floral; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
-      ctx.font = '700 ' + Math.round(7.5 * u) + 'px ' + MARCA.texto;
-      var selo = SELOS[d.selo];
+      ctx.fillStyle = BRAND.floral; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+      ctx.font = '700 ' + Math.round(7.5 * u) + 'px ' + BRAND.body;
+      var badge = BADGES[d.badge];
       var tw = ctx.measureText(d.label).width, sr = 4.6 * u, gap = 3 * u;
-      var cx = W / 2 + (selo ? (sr * 2 + gap) / 2 : 0), cy = m + fh / 2;
+      var cx = W / 2 + (badge ? (sr * 2 + gap) / 2 : 0), cy = m + fh / 2;
       ctx.fillText(d.label, cx, cy + 0.3 * u);
-      if (selo) {
+      if (badge) {
         var sx = cx - tw / 2 - gap - sr;
-        ctx.fillStyle = selo.cor; ctx.beginPath(); ctx.arc(sx, cy, sr, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ffffff'; ctx.font = '700 ' + Math.round(6.5 * u) + 'px ' + MARCA.texto;
-        ctx.fillText(selo.simbolo, sx, cy + 0.3 * u);
+        ctx.fillStyle = badge.color; ctx.beginPath(); ctx.arc(sx, cy, sr, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.font = '700 ' + Math.round(6.5 * u) + 'px ' + BRAND.body;
+        ctx.fillText(badge.symbol, sx, cy + 0.3 * u);
       }
       y0 = m + fh;
     }
-    var cor = acao ? (d.hover ? MARCA.dusk : MARCA.floral) : d.disabled ? MARCA.apoio : MARCA.dusk;
-    var linhas = String(d.title || '').split('\n').filter(Boolean);
-    if (d.layout === 'base') {
-      this.texto(ctx, linhas.join(' '), W / 2, H * 0.86, W * 0.9, Math.round(H * 0.09), '700', MARCA.texto, cor);
+    var color = action ? (d.hover ? BRAND.dusk : BRAND.floral) : d.disabled ? BRAND.muted : BRAND.dusk;
+    var lines = String(d.title || '').split('\n').filter(Boolean);
+    if (d.layout === 'bottom') {
+      this.drawText(ctx, lines.join(' '), W / 2, H * 0.86, W * 0.9, Math.round(H * 0.09), '700', BRAND.body, color);
     } else {
-      var lh = 15 * u, blocoTexto = linhas.length * lh + (d.sub ? 12 * u : 0);
-      var ic = ICONES[d.icon], is = ic ? Math.min(W - 2 * m, H - y0) * (acao ? 0.6 : 0.42) : 0;
-      var livre = H - m - y0, topo = y0 + (livre - is - (ic ? 5 * u : 0) - blocoTexto) / 2;
+      var lh = 15 * u, textBlock = lines.length * lh + (d.sub ? 12 * u : 0);
+      var ic = ICONS[d.icon], is = ic ? Math.min(W - 2 * m, H - y0) * (action ? 0.6 : 0.42) : 0;
+      var free = H - m - y0, top = y0 + (free - is - (ic ? 5 * u : 0) - textBlock) / 2;
       if (ic) {
         var k = is / 24;
         ctx.save();
-        ctx.translate(W / 2 - is / 2, topo); ctx.scale(k, k);
-        ctx.strokeStyle = ctx.fillStyle = cor; ctx.lineWidth = acao ? 2.4 : 1.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.translate(W / 2 - is / 2, top); ctx.scale(k, k);
+        ctx.strokeStyle = ctx.fillStyle = color; ctx.lineWidth = action ? 2.4 : 1.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
         ic.forEach(function (p) { var path = new Path2D(p); if (d.icon === 'play') ctx.fill(path); ctx.stroke(path); });
         ctx.restore();
-        topo += is + 5 * u;
+        top += is + 5 * u;
       }
       var self = this;
-      linhas.forEach(function (l, i) { self.texto(ctx, l, W / 2, topo + lh * (i + 0.5), W * 0.86, Math.round(13 * u), '700', MARCA.titulo, cor); });
-      if (d.sub) this.texto(ctx, d.sub, W / 2, topo + linhas.length * lh + 6 * u, W * 0.86, Math.round(8.5 * u), '400', MARCA.texto, MARCA.apoio);
+      lines.forEach(function (l, i) { self.drawText(ctx, l, W / 2, top + lh * (i + 0.5), W * 0.86, Math.round(13 * u), '700', BRAND.display, color); });
+      if (d.sub) this.drawText(ctx, d.sub, W / 2, top + lines.length * lh + 6 * u, W * 0.86, Math.round(8.5 * u), '400', BRAND.body, BRAND.muted);
     }
     // contorno: Dusk Blue; olhando para ele, Neon Ice por fora com o anel Dusk Blue por dentro (foco do app)
-    forma();
+    shape();
     if (d.hover) {
-      ctx.lineWidth = borda; ctx.strokeStyle = MARCA.neon; ctx.stroke();
-      ctx.lineWidth = 1.2 * u; ctx.strokeStyle = MARCA.dusk; ctx.stroke();
-    } else if (!acao) {
-      ctx.lineWidth = borda; ctx.strokeStyle = d.disabled ? 'rgba(61,73,115,0.35)' : MARCA.dusk; ctx.stroke();
+      ctx.lineWidth = border; ctx.strokeStyle = BRAND.neon; ctx.stroke();
+      ctx.lineWidth = 1.2 * u; ctx.strokeStyle = BRAND.dusk; ctx.stroke();
+    } else if (!action) {
+      ctx.lineWidth = border; ctx.strokeStyle = d.disabled ? 'rgba(61,73,115,0.35)' : BRAND.dusk; ctx.stroke();
     }
     this.texture.needsUpdate = true;
     this.mesh.scale.set(d.width, d.height, 1);
-    redesenharComFonte(this);
+    redrawWhenFontsLoad(this);
   },
   // texto centralizado que encolhe até caber na largura
-  texto: function (ctx, t, x, y, max, px, peso, familia, cor) {
-    ctx.font = peso + ' ' + px + 'px ' + familia;
-    while (px > 8 && ctx.measureText(t).width > max) { px -= 2; ctx.font = peso + ' ' + px + 'px ' + familia; }
-    ctx.fillStyle = cor; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  drawText: function (ctx, t, x, y, max, px, weight, family, color) {
+    ctx.font = weight + ' ' + px + 'px ' + family;
+    while (px > 8 && ctx.measureText(t).width > max) { px -= 2; ctx.font = weight + ' ' + px + 'px ' + family; }
+    ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(t, x, y);
   },
   remove: function () {

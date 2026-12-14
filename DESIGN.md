@@ -208,7 +208,7 @@ O Editor de ambientes (`public/editor.html`, `public/css/editor.css`) usa a mesm
 
 ## UI 3D (dentro da cena)
 
-Menu, Outros ambientes, tutorial, placas e mira são entidades do A-Frame: o CSS não chega nelas. Os tokens ficam em `window.MARCA` (`public/js/components.js`), espelhando o `css/app.css`. Os textos são desenhados em canvas (`canvas-text`, `text-panel`, `canvas-card`) com Funnel Display e Plus Jakarta Sans; o canvas não espera o `@font-face`, então os componentes redesenham quando `document.fonts` termina de carregar.
+Menu, Outros ambientes, tutorial, placas e mira são entidades do A-Frame: o CSS não chega nelas. Os tokens ficam em `window.BRAND` (`public/js/components.js`), espelhando o `css/app.css`. Os textos são desenhados em canvas (`canvas-text`, `text-panel`, `canvas-card`) com Funnel Display e Plus Jakarta Sans; o canvas não espera o `@font-face`, então os componentes redesenham quando `document.fonts` termina de carregar.
 
 - **Telas (Menu, Outros ambientes, tutorial):** painel Floral White sobre o fundo Dusk Blue da cena, título em Funnel Display e botões Dusk Blue com texto Floral White.
 - **Cartões (`canvas-card`):** Floral White, contorno Dusk Blue, raio proporcional. Olhar para um cartão acende o contorno Neon Ice com o anel Dusk Blue por dentro, como o foco do app. Os cartões das cenas originais têm uma faixa Dusk Blue com o tipo ("PREVENÇÃO" ou "RISCOS") e um selo na cor do tipo, um ícone de traço e o nome do cômodo. Desabilitado (sem internet): fundo Dusk Blue 15% e texto de apoio.
