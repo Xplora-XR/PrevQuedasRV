@@ -246,7 +246,7 @@ async function rebuild() {
   transform.detach();
   E.clearWorld(world);
   kindBoxes.forEach((b) => helpers.remove(b)); kindBoxes = [];
-  sceneEl.setAttribute('background', 'color', env.background || '#9fb6bf');
+  sceneEl.setAttribute('background', 'color', env.background || window.BRAND.dusk);
   const built = await E.build(env, { world, editor: true });
   if (token !== buildToken) return ctx;
   ctx = built;
@@ -825,7 +825,7 @@ function envProps(p) {
         h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !R.hidden, onchange: (e) => mutate(() => { R.hidden = !e.target.checked; }) }), 'Mostrar piso, paredes e teto gerados'),
         h('p', { class: 'muted small-text' }, 'Desmarque ao usar um modelo .glb que já traz o cômodo ou a casa pronta.')));
     }
-    const bg = h('input', { type: 'color', value: env.background || '#9fb6bf' });
+    const bg = h('input', { type: 'color', value: env.background || window.BRAND.dusk });
     bg.addEventListener('change', () => mutate(() => { env.background = bg.value; }));
     const br = h('input', { type: 'range', min: '0.3', max: '2', step: '0.05', value: env.brightness == null ? 1 : env.brightness });
     br.addEventListener('change', () => mutate(() => { env.brightness = +br.value; }));

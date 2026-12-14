@@ -101,7 +101,7 @@
       source: key,
       lighting: 'unity',
       ambient: s.ambient,
-      background: '#9fb6bf',
+      background: BRAND.dusk,
       brightness: 1,
       camera: s.camera && s.camera.length ? cameraFromChain(s.camera) : { position: [0, EYE, 0], yaw: 0 },
       intro: { text: '', audio: (s.autoplay || [])[0] || null },
@@ -111,7 +111,7 @@
 
   function newRoomEnv(name, w, d, h) {
     return {
-      type: 'model', name: name || 'Novo cômodo', lighting: 'room', background: '#9fb6bf', brightness: 1,
+      type: 'model', name: name || 'Novo cômodo', lighting: 'room', background: BRAND.dusk, brightness: 1,
       room: { width: w || 4, depth: d || 4, height: h || 2.7, floorColor: '#c8b59a', wallColor: '#e8e4dc', floorTexture: 'lajota-madeira-gimp', ceiling: true },
       camera: { position: [0, EYE, (d || 4) / 2 - 0.6], yaw: 180 },
       intro: { text: '', audio: null },
@@ -269,7 +269,7 @@
    *  - coluna de luz translucida (~1 m) que desaparece para cima: vista de longe e por cima dos moveis.
    * A animacao roda no onBeforeRender (sem componente), entao funciona no app e no editor.
    */
-  var TELEPORT_COLOR = 0x00a0a5, BEAM_HEIGHT = 1.0;
+  var TELEPORT_COLOR = 0x47e2e4, BEAM_HEIGHT = 1.0;
   function makeTeleportMarker() {
     var g = new THREE.Group();
     var mat = function (opacity) { return new THREE.MeshBasicMaterial({ color: TELEPORT_COLOR, transparent: true, opacity: opacity, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }); };
@@ -574,7 +574,7 @@
       el.object3D.scale.setScalar((h.size || 1.6) * PHOTO_RADIUS / 4);
       if (h.label) {
         var lb = document.createElement('a-entity');
-        lb.setAttribute('canvas-text', { text: h.label, width: 1.2, height: 0.16, size: 0.62, color: '#ffffff', background: 'rgba(0,0,0,0.55)', radius: 0.4 });
+        lb.setAttribute('canvas-text', { text: h.label, width: 1.2, height: 0.16, size: 0.62, color: '#fffaf3', background: 'rgba(61,73,115,0.9)', radius: 0.4 });
         lb.setAttribute('position', '0 -0.2 0');
         lb.setAttribute('scale', '0.5 0.5 0.5');
         lb.setAttribute('look-at-camera', 'yOnly: false');
