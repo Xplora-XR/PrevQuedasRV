@@ -407,6 +407,29 @@ Casco do cômodo gerado (`buildRoomShell`):
 - piso, 4 paredes, rodapé e teto, como **planos voltados para dentro**;
 - vistos de fora, eles somem por *backface culling*, e por isso o editor enxerga o cômodo de cima.
 
+### Poça de água do banheiro com riscos
+
+As texturas da poça (`piso-molhado.png`, `piso-molhado-risco.png` e `piso-molhado-normal.png`) saem de `tools/gerar-poca.js`. O script é Node puro, sem dependências:
+
+```bash
+node tools/gerar-poca.js [--semente 42] [--ondulacao 1.0] [--gotas 3]   # grava em public/assets/textures
+npm run pwa                                                              # o cache offline pega as texturas novas
+```
+
+- `--semente` escolhe a forma da poça; a mesma semente gera sempre os mesmos arquivos.
+- `--ondulacao` controla a força das ondinhas do normal map.
+- `--gotas` define o número de gotas soltas em volta (de 0 a 6).
+
+A cor sai **pré-multiplicada pelo alfa**. Por isso, não edite esses PNGs no GIMP: mude o script e gere de novo.
+
+O reflexo vem de `banheiro-reflexo.jpg`, uma foto 360° fixa do próprio banheiro (ADR 0007). Como ela foi feita:
+
+- câmera 360° (`CubeCamera`) no centro da poça, 2 cm acima do chão, com a poça, o rig e o cursor escondidos;
+- convertida para equirretangular 1024×512 em sRGB, na convenção do three.js: o topo da imagem é o teto e a costura fica em `u = 0`;
+- salva em JPG com qualidade 85.
+
+Ela só precisa ser refeita se o banheiro original mudar.
+
 ---
 
 ## 8. Convenções de coordenadas
