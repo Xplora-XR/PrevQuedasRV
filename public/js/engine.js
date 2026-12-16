@@ -139,11 +139,11 @@
   var textureLoader = new THREE.TextureLoader();
   var textureCache = {};
   var materialCache = {};
-  function texture(url, repeat, offset, flipY) {
-    var key = url + '|' + (repeat || '') + '|' + (offset || '') + '|' + flipY;
+  function texture(url, repeat, offset, flipY, linear) {
+    var key = url + '|' + (repeat || '') + '|' + (offset || '') + '|' + flipY + '|' + !!linear;
     if (!textureCache[key]) {
       var t = textureLoader.load(url);
-      t.colorSpace = THREE.SRGBColorSpace;
+      t.colorSpace = linear ? THREE.NoColorSpace : THREE.SRGBColorSpace;
       t.flipY = !!flipY;
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.anisotropy = 4;
@@ -158,6 +158,8 @@
     if (materialCache[id]) return materialCache[id];
     var d = DATA.materials[id];
     if (!d) return null;
+    if (d.water) return (materialCache[id] = waterMaterial(id, d));
+    // sem reflexo, superficie muito lisa fica preta (nao ha ambiente para refletir): por isso o minimo de 0.15
     var m = new THREE.MeshStandardMaterial({
       name: id, color: srgb(d.color), metalness: d.metalness, roughness: Math.max(0.15, d.roughness),
       transparent: !!d.transparent, opacity: d.opacity, depthWrite: !d.transparent
@@ -168,6 +170,25 @@
     return m;
   }
   var hoverCache = {};
+  /*
+   * Agua (a poca do banheiro com riscos). No blending normal o alfa multiplica tambem o reflexo, e
+   * agua transparente ficaria sem reflexo. Por isso a cor da textura ja vem multiplicada pelo alfa
+   * (tools/gerar-poca.js) e a mistura e One/OneMinusSrcAlpha: o reflexo soma sem ser apagado. O alfa
+   * da mesma textura e a mascara do reflexo (specularIntensityMap le o canal alfa). O reflexo vem de
+   * uma foto 360 fixa do comodo (ADR 0007). Tudo propriedade publica do three.js, sem mexer em shader.
+   */
+  function waterMaterial(id, d) {
+    var map = texture(d.map, d.repeat, d.offset, false);
+    var env = texture(d.envMap, null, null, true);
+    env.mapping = THREE.EquirectangularReflectionMapping;
+    return new THREE.MeshPhysicalMaterial({
+      name: id, color: srgb(d.color), opacity: d.opacity, metalness: 0, roughness: d.roughness,
+      map: map, specularIntensityMap: map, normalMap: texture(d.normalMap, d.repeat, d.offset, false, true),
+      envMap: env, envMapIntensity: d.envMapIntensity,
+      transparent: true, depthWrite: false,
+      blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor
+    });
+  }
   function hoverMaterial(it) {
     if (it.hover && DATA.materials[it.hover]) return material(it.hover);
     if (it.kind === 'risco' && DATA.materials.risco) return material('risco');

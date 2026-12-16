@@ -6442,9 +6442,12 @@ window.PREV_DATA = {
    ],
    "opacity": 1,
    "metalness": 0,
-   "roughness": 0.15,
-   "transparent": true,
-   "map": "assets/textures/piso-molhado.png"
+   "roughness": 0.03,
+   "water": true,
+   "envMap": "assets/textures/banheiro-reflexo.jpg",
+   "envMapIntensity": 3,
+   "map": "assets/textures/piso-molhado.png",
+   "normalMap": "assets/textures/piso-molhado-normal.png"
   },
   "piso-molhado-risco": {
    "color": [
@@ -6454,9 +6457,12 @@ window.PREV_DATA = {
    ],
    "opacity": 1,
    "metalness": 0,
-   "roughness": 0.15,
-   "transparent": true,
-   "map": "assets/textures/piso-molhado-risco.png"
+   "roughness": 0.03,
+   "water": true,
+   "envMap": "assets/textures/banheiro-reflexo.jpg",
+   "envMapIntensity": 3,
+   "map": "assets/textures/piso-molhado-risco.png",
+   "normalMap": "assets/textures/piso-molhado-normal.png"
   }
  },
  "ui": {
