@@ -430,6 +430,21 @@ O reflexo vem de `banheiro-reflexo.jpg`, uma foto 360° fixa do próprio banheir
 
 Ela só precisa ser refeita se o banheiro original mudar.
 
+### Tapete do banheiro com riscos
+
+O tapete é uma toalha usada como tapete, com fiapos, franja nas pontas curtas e 4 dobras de quem chutou a ponta mais perto da câmera inicial. Essa ponta fica quase embaixo dos pés: olhando para ela, passa-se do −70° do botão "Menu". A malha e as texturas saíram de `tools/gerar-tapete.js` (Node puro):
+
+```bash
+node tools/gerar-tapete.js [--semente 7] [--altura 1.0] [--forcar]   # texturas sempre; o .glb só com --forcar
+npm run pwa
+```
+
+- **O Blender é a fonte da verdade da malha** (`assets/models/tapete-toalha.glb`). Para ajustar as dobras, importe o `.glb` no Blender (*File → Import → glTF 2.0*), edite e exporte em *glTF Binary* por cima. Mantenha o nome do objeto e da malha (`tapete`), a origem no chão e os UVs. O script não sobrescreve o `.glb` sem `--forcar`, para não apagar esse ajuste.
+- A textura não vai no `.glb`: o material `tapete-toalha` vem de `scenes.js`. No Blender, o tapete aparece sem cor.
+- **As texturas** (`tapete-toalha.png` e `tapete-toalha-normal.png`) saem da foto `tapete.png`. Os UVs do corpo usam a foto, como no tapete original, e as franjas usam duas faixas no alto da imagem (linhas 16–52 e 80–116). Se os UVs mudarem no Blender, a franja e a foto saem do lugar.
+- O material usa três campos que `material()` (em `engine.js`) aceita para qualquer material: `normalMap`, `alphaTest` (recorta a franja pelo alfa) e `doubleSide` (mostra o avesso embaixo das dobras).
+- Ao mirar, o tapete fica vermelho liso, como os outros riscos. Nesse estado a franja aparece como uma faixa vermelha sólida, porque o material `risco` não recorta pelo alfa.
+
 ---
 
 ## 8. Convenções de coordenadas
