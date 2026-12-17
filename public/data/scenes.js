@@ -1524,68 +1524,6 @@ window.PREV_DATA = {
        }
       }
      ]
-    },
-    {
-     "name": "icone-home",
-     "children": [
-      {
-       "name": "icone-home",
-       "position": [
-        7.9725,
-        0.9424,
-        -13.0103
-       ],
-       "rotation": [
-        -0.6879,
-        0.1637,
-        0.1637,
-        0.6879
-       ],
-       "scale": [
-        100,
-        100,
-        100
-       ],
-       "materials": [
-        "casinha"
-       ],
-       "mesh": {
-        "model": "icone-home",
-        "name": "Cube"
-       },
-       "box": {
-        "size": [
-         0.0004,
-         0.001,
-         0.0009
-        ],
-        "center": [
-         0,
-         0,
-         0.0001
-        ]
-       },
-       "interactive": {
-        "scene": 1
-       }
-      }
-     ],
-     "position": [
-      0,
-      0,
-      0
-     ],
-     "rotation": [
-      0,
-      0,
-      0,
-      1
-     ],
-     "scale": [
-      1,
-      1,
-      1
-     ]
     }
    ]
   },
@@ -2967,68 +2905,6 @@ window.PREV_DATA = {
         "angle": 30
        }
       }
-     ]
-    },
-    {
-     "name": "icone-home",
-     "children": [
-      {
-       "name": "icone-home",
-       "position": [
-        7.9725,
-        0.9424,
-        -13.0103
-       ],
-       "rotation": [
-        -0.6879,
-        0.1637,
-        0.1637,
-        0.6879
-       ],
-       "scale": [
-        100,
-        100,
-        100
-       ],
-       "materials": [
-        "casinha"
-       ],
-       "mesh": {
-        "model": "icone-home",
-        "name": "Cube"
-       },
-       "box": {
-        "size": [
-         0.0004,
-         0.001,
-         0.0009
-        ],
-        "center": [
-         0,
-         0,
-         0.0001
-        ]
-       },
-       "interactive": {
-        "scene": 1
-       }
-      }
-     ],
-     "position": [
-      0,
-      0,
-      0
-     ],
-     "rotation": [
-      0,
-      0,
-      0,
-      1
-     ],
-     "scale": [
-      1,
-      1,
-      1
      ]
     }
    ]
@@ -4504,68 +4380,6 @@ window.PREV_DATA = {
         "angle": 30
        }
       }
-     ]
-    },
-    {
-     "name": "icone-home",
-     "children": [
-      {
-       "name": "icone-home",
-       "position": [
-        6.633,
-        0.6459,
-        -9.816
-       ],
-       "rotation": [
-        -0.6879,
-        0.1637,
-        0.1637,
-        0.6879
-       ],
-       "scale": [
-        100,
-        100,
-        100
-       ],
-       "materials": [
-        "casinha"
-       ],
-       "mesh": {
-        "model": "icone-home",
-        "name": "Cube"
-       },
-       "box": {
-        "size": [
-         0.0004,
-         0.001,
-         0.0009
-        ],
-        "center": [
-         0,
-         0,
-         0.0001
-        ]
-       },
-       "interactive": {
-        "scene": 1
-       }
-      }
-     ],
-     "position": [
-      0,
-      0,
-      0
-     ],
-     "rotation": [
-      0,
-      0,
-      0,
-      1
-     ],
-     "scale": [
-      1,
-      1,
-      1
      ]
     }
    ]
@@ -6047,68 +5861,6 @@ window.PREV_DATA = {
        }
       }
      ]
-    },
-    {
-     "name": "icone-home",
-     "children": [
-      {
-       "name": "icone-home",
-       "position": [
-        6.633,
-        0.6459,
-        -9.816
-       ],
-       "rotation": [
-        -0.6879,
-        0.1637,
-        0.1637,
-        0.6879
-       ],
-       "scale": [
-        100,
-        100,
-        100
-       ],
-       "materials": [
-        "casinha"
-       ],
-       "mesh": {
-        "model": "icone-home",
-        "name": "Cube"
-       },
-       "box": {
-        "size": [
-         0.0004,
-         0.001,
-         0.0009
-        ],
-        "center": [
-         0,
-         0,
-         0.0001
-        ]
-       },
-       "interactive": {
-        "scene": 1
-       }
-      }
-     ],
-     "position": [
-      0,
-      0,
-      0
-     ],
-     "rotation": [
-      0,
-      0,
-      0,
-      1
-     ],
-     "scale": [
-      1,
-      1,
-      1
-     ]
     }
    ]
   }
@@ -6297,16 +6049,6 @@ window.PREV_DATA = {
     0.7925,
     0.7925,
     0.7925
-   ],
-   "opacity": 1,
-   "metalness": 0,
-   "roughness": 1
-  },
-  "casinha": {
-   "color": [
-    0,
-    0.851,
-    0.8588
    ],
    "opacity": 1,
    "metalness": 0,

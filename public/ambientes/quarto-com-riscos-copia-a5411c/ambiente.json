@@ -1432,78 +1432,9 @@
     }
    ],
    "id": "x8ey5r3"
-  },
-  {
-   "name": "icone-home",
-   "children": [
-    {
-     "name": "icone-home",
-     "position": [
-      7.9725,
-      0.9424,
-      -13.0103
-     ],
-     "rotation": [
-      -0.6879,
-      0.1637,
-      0.1637,
-      0.6879
-     ],
-     "scale": [
-      100,
-      100,
-      100
-     ],
-     "materials": [
-      "casinha"
-     ],
-     "mesh": {
-      "model": "icone-home",
-      "name": "Cube"
-     },
-     "box": {
-      "size": [
-       0.0004,
-       0.001,
-       0.0009
-      ],
-      "center": [
-       0,
-       0,
-       0.0001
-      ]
-     },
-     "interactive": {
-      "kind": "info",
-      "title": "",
-      "text": "",
-      "audio": null,
-      "action": "menu",
-      "hover": null
-     },
-     "id": "b0bdb6q"
-    }
-   ],
-   "position": [
-    0,
-    0,
-    0
-   ],
-   "rotation": [
-    0,
-    0,
-    0,
-    1
-   ],
-   "scale": [
-    1,
-    1,
-    1
-   ],
-   "id": "afz2lew"
   }
  ],
  "id": "quarto-com-riscos-copia-a5411c",
- "updatedAt": "2026-11-08T21:19:42.933Z",
+ "updatedAt": "2026-12-17T12:00:00.000Z",
  "thumb": "ambientes/quarto-com-riscos-copia-a5411c/arquivos/miniatura.jpg"
 }

@@ -765,7 +765,6 @@ function interactionSection(holder, allowNone) {
   sec.append(audioBox(() => I.audio, (v) => { I.audio = v; }, 'Áudio (narração)'));
   const sel = h('select', { onchange: () => mutate(() => { I.action = sel.value || null; }, { rebuild: false }) },
     h('option', { value: '' }, 'Mostrar o texto e tocar o áudio'),
-    h('option', { value: 'menu' }, 'Voltar ao menu'),
     h('option', { value: 'teleport' }, 'Levar o visitante até aqui (teleporte)'),
     teleportPoints(holder).map((p) => h('option', { value: 'tp:' + p.id }, 'Levar até o ponto: ' + ((p.interactive && p.interactive.title) || p.name || 'Teleporte'))),
     envIndex.filter((a) => a.id !== envId).map((a) => h('option', { value: 'amb:' + a.id }, 'Ir para: ' + a.name)));
@@ -920,8 +919,7 @@ const SHAPES = [
   { sym: '✓', name: 'Marcador de prevenção', sub: 'sinal flutuante', node: { name: 'Marcador de prevenção', position: [0, 1.2, 0], mesh: { primitive: 'marker' }, interactive: { kind: 'prevencao', title: '', text: '', audio: null, action: null } } },
   { sym: 'i', name: 'Marcador de informação', sub: 'sinal flutuante', node: { name: 'Informação', position: [0, 1.2, 0], mesh: { primitive: 'marker' }, interactive: { kind: 'info', title: '', text: '', audio: null, action: null } } },
   { sym: '◎', name: 'Ponto de teleporte', sub: 'o visitante vai até aqui', node: { name: 'Teleporte', position: [0, 0, 0], mesh: { primitive: 'teleport' }, interactive: { kind: 'info', title: '', text: '', audio: null, action: 'teleport' } } },
-  { sym: '✺', name: 'Luz', sub: 'lâmpada extra', node: { name: 'Luz', position: [0, 2.3, 0], light: { type: 'point', hex: '#fff3e0', intensity: 1, range: 5 } } },
-  { sym: '⌂', name: 'Ícone "voltar ao menu"', sub: 'como nos originais', node: { name: 'icone-home', position: [0, 0.9, 0], rotation: [-0.7071, 0, 0, 0.7071], scale: [100, 100, 100], materials: ['casinha'], mesh: { model: 'icone-home', name: 'Cube' }, interactive: { kind: 'info', title: '', text: '', audio: null, action: 'menu' } } }
+  { sym: '✺', name: 'Luz', sub: 'lâmpada extra', node: { name: 'Luz', position: [0, 2.3, 0], light: { type: 'point', hex: '#fff3e0', intensity: 1, range: 5 } } }
 ];
 let LIB = null;
 function openAdd() {

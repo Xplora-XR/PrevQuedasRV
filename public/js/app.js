@@ -103,7 +103,6 @@
       if (dest) return teleportTo(dest, dest.prevInteractive || {});
       return;
     }
-    if (it.action === 'menu') return goTo('menu');
     if (it.action && it.action.indexOf('amb:') === 0) return goTo(it.action);
     if (it.audio) play(it.audio);
     if (it.title || it.text) showPanel(it.title, it.text, it.kind);
@@ -292,6 +291,7 @@
     cena(shift + 150, 152, 'prevencao', 'Banheiro', 'toilet', 4);
     cena(shift - 150, -152, 'risco', 'Quarto', 'bed', 3);
     cena(shift + 150, -152, 'risco', 'Banheiro', 'toilet', 5);
+    uiText(p, 'Dentro do cômodo, olhe para baixo para voltar ao menu.', shift, -316, 860, 56, { color: BRAND.dusk, size: 0.62 });
     if (envList.length) {
       uiCard(p, 420, 0, 300, 570, { icon: 'houses', title: 'Outros\nambientes', sub: envList.length + (envList.length === 1 ? ' disponível' : ' disponíveis') },
         function () { goTo('lista:0'); });
@@ -654,8 +654,8 @@
   };
 
   function boot() {
-    // O raio da mira sai do olho, nao do anel (1,2 m a frente): senao a casinha e o botao Menu, mais perto
-    // que isso, nunca sao mirados. Fica aqui porque o cursor (rayOrigin: entity) zera a origem ao iniciar.
+    // O raio da mira sai do olho, nao do anel (1,2 m a frente): senao o botao "Voltar ao menu", mais perto
+    // que isso, nunca e mirado. Fica aqui porque o cursor (rayOrigin: entity) zera a origem ao iniciar.
     document.getElementById('cursor').setAttribute('raycaster', 'origin', '0 0 1.2');
     // Os botoes de entrada nascem desabilitados: com os scripts em defer a Tela de entrada aparece antes do app (ADR 0005)
     ['btn-xr', 'btn-cardboard', 'btn-magic'].forEach(function (id) { document.getElementById(id).disabled = false; });

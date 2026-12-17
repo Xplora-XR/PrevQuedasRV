@@ -258,15 +258,15 @@ AFRAME.registerComponent('text-panel', {
 });
 
 /*
- * Botao "Menu" que aparece quando a pessoa olha para baixo (fica no #recenter, irmao da camera).
- * Ao ser selecionado emite 'menu-requested' na cena.
+ * Botao "Voltar ao menu" que aparece quando a pessoa olha para baixo (fica no #recenter, irmao da camera).
+ * Unico jeito de voltar ao Menu dentro de um comodo. Ao ser selecionado emite 'menu-requested' na cena.
  */
 AFRAME.registerComponent('look-down-menu', {
   // so aparece olhando quase para os pes: objetos no chao (tapete, fios) ficam entre -40 e -65 graus
   schema: { enabled: { default: false }, pitch: { default: -70 } },
   init: function () {
     var b = this.button = document.createElement('a-entity');
-    b.setAttribute('canvas-text', { text: '☰  Menu', width: 0.36, height: 0.13, size: 0.55, color: BRAND.floral, background: BRAND.dusk, radius: 0.5 });
+    b.setAttribute('canvas-text', { text: 'Voltar ao menu', width: 0.5, height: 0.16, size: 0.55, color: BRAND.floral, background: BRAND.dusk, radius: 0.5 });
     b.object3D.visible = false;
     this.el.appendChild(b);
     var self = this;
@@ -279,6 +279,10 @@ AFRAME.registerComponent('look-down-menu', {
     if (on === this.shown) return;
     this.shown = on;
     this.button.object3D.visible = on;
+    // desenhado antes da mira e sem teste de profundidade: o anel do fuse aparece por cima (o botao esta
+    // mais perto que a mira) e moveis no chao nao o cobrem
+    var mesh = this.button.getObject3D('mesh');
+    if (mesh) { mesh.renderOrder = -1; mesh.material.depthTest = false; }
     if (on) this.button.classList.add('clickable'); else this.button.classList.remove('clickable');
     var cur = document.getElementById('cursor');
     if (cur && cur.components.raycaster) cur.components.raycaster.refreshObjects();

@@ -471,7 +471,7 @@ npm run pwa
 | `fuse-ring` | Anel de progresso da seleção pelo olhar, em volta da mira. |
 | `interactive` | Destaque ao olhar: troca o material do alvo ou aumenta o marcador. |
 | `look-at-camera` | Vira a entidade para a câmera. `yOnly: true` gira só no eixo vertical; `false` é um billboard completo, usado pela placa e pelas legendas. |
-| `look-down-menu` | Botão "⌂ Menu" perto dos pés, quando o *pitch* passa de −70°. Emite `menu-requested`. **O limite é de propósito:** objetos no chão ficam entre −40° e −65°, e um limite menor faria a mira selecionar "Menu" ao olhar um tapete. |
+| `look-down-menu` | Botão "Voltar ao menu" perto dos pés, quando o *pitch* passa de −70°. Emite `menu-requested`. É o único jeito de voltar ao Menu dentro de um cômodo (issue #49): não há casinha nem ação "menu" no editor. **O limite é de propósito:** objetos no chão ficam entre −40° e −65°, e um limite menor faria a mira selecionar o botão ao olhar um tapete. O botão é desenhado antes da mira e sem teste de profundidade, para o anel do fuse aparecer por cima. |
 
 O app registra ainda `panel-watch`, que fecha a placa quando a pessoa desvia o olhar mais de 40°.
 O editor registra `editor-tick`, que atualiza os contornos dos objetos.
