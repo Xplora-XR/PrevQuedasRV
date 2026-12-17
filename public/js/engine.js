@@ -165,6 +165,9 @@
       transparent: !!d.transparent, opacity: d.opacity, depthWrite: !d.transparent
     });
     if (d.map) m.map = texture(d.map, d.repeat, d.offset, false); // UVs do glTF ja invertidos em relacao ao Unity
+    if (d.normalMap) m.normalMap = texture(d.normalMap, d.repeat, d.offset, false, true);
+    if (d.alphaTest) m.alphaTest = d.alphaTest; // recorte pelo alfa do map (franja do tapete)
+    if (d.doubleSide) m.side = THREE.DoubleSide; // pano fino: o avesso aparece embaixo das dobras
     if (d.emissive) m.emissive = srgb(d.emissive);
     materialCache[id] = m;
     return m;

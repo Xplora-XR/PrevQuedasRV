@@ -5772,36 +5772,36 @@ window.PREV_DATA = {
        "name": "tapete",
        "position": [
         6.8004,
-        0.215,
+        0.212,
         -10.5074
        ],
        "rotation": [
-        -0.7071,
         0,
         0,
-        0.7071
+        0,
+        1
        ],
        "scale": [
-        100,
-        100,
-        100
+        1,
+        1,
+        1
        ],
        "materials": [
-        "tapete"
+        "tapete-toalha"
        ],
        "mesh": {
-        "model": "banheiro-risco",
+        "model": "tapete-toalha",
         "name": "tapete"
        },
        "box": {
         "size": [
-         0.0075,
-         0.0043,
-         0.0001
+         0.75,
+         0.06,
+         0.43
         ],
         "center": [
          0,
-         0,
+         0.03,
          0
         ]
        },
@@ -6433,6 +6433,20 @@ window.PREV_DATA = {
    "metalness": 0,
    "roughness": 1,
    "map": "assets/textures/tapete.png"
+  },
+  "tapete-toalha": {
+   "color": [
+    0.9961,
+    0.6953,
+    0.3945
+   ],
+   "opacity": 1,
+   "metalness": 0,
+   "roughness": 1,
+   "map": "assets/textures/tapete-toalha.png",
+   "normalMap": "assets/textures/tapete-toalha-normal.png",
+   "alphaTest": 0.5,
+   "doubleSide": true
   },
   "piso-molhado": {
    "color": [

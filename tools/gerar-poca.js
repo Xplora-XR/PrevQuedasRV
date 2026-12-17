@@ -21,7 +21,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const zlib = require('zlib');
+const { escreverPng } = require('./png');
 
 const TAM = 512;
 const LINHA0 = 289; // primeira linha da imagem que o plano usa (v = 0.565)
@@ -187,36 +187,6 @@ function conferir({ cor, risco, normal }) {
     const len = Math.hypot(normal[i] / 127.5 - 1, normal[i + 1] / 127.5 - 1, normal[i + 2] / 127.5 - 1);
     if (Math.abs(len - 1) > 0.03) erro('conferir: normal map fora do comprimento 1');
   }
-}
-
-// CRC32 do PNG feito aqui: zlib.crc32 só existe a partir do Node 22.2, e o projeto aceita Node 18+
-const TABELA_CRC = Array.from({ length: 256 }, (_, n) => {
-  for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1;
-  return n >>> 0;
-});
-function crc32(buf) {
-  let c = 0xffffffff;
-  for (const b of buf) c = TABELA_CRC[(c ^ b) & 0xff] ^ (c >>> 8);
-  return (c ^ 0xffffffff) >>> 0;
-}
-
-/** PNG de 8 bits (canais 3 = RGB, 4 = RGBA), sem filtro por linha. */
-function escreverPng(caminho, largura, altura, canais, dados) {
-  const bloco = (tipo, conteudo) => {
-    const tam = Buffer.alloc(4), crc = Buffer.alloc(4), corpo = Buffer.concat([Buffer.from(tipo, 'ascii'), conteudo]);
-    tam.writeUInt32BE(conteudo.length);
-    crc.writeUInt32BE(crc32(corpo));
-    return Buffer.concat([tam, corpo, crc]);
-  };
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(largura, 0); ihdr.writeUInt32BE(altura, 4);
-  ihdr[8] = 8; ihdr[9] = canais === 4 ? 6 : 2; // profundidade 8, RGBA ou RGB
-  const linha = largura * canais, cru = Buffer.alloc((linha + 1) * altura);
-  for (let y = 0; y < altura; y++) Buffer.from(dados.buffer, dados.byteOffset + y * linha, linha).copy(cru, y * (linha + 1) + 1);
-  fs.writeFileSync(caminho, Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    bloco('IHDR', ihdr), bloco('IDAT', zlib.deflateSync(cru, { level: 9 })), bloco('IEND', Buffer.alloc(0))
-  ]));
 }
 
 function main() {
