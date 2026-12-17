@@ -31,7 +31,7 @@
   // O campo de visao (visao) amplia o do perfil do visor so no Cardboard (ver xr-tracking).
   var AJUSTES = {
     altura: { min: 0.8, max: 1.6, passo: 0.05, padrao: 1.0, texto: function (v) { return v.toFixed(2).replace('.', ',') + ' m'; } },
-    visao: { min: 1.0, max: 1.3, passo: 0.05, padrao: 1.15, texto: function (v) { return '+' + Math.round((v - 1) * 100) + '%'; } }
+    visao: { min: 1.0, max: 1.6, passo: 0.05, padrao: 1.3, texto: function (v) { return '+' + Math.round((v - 1) * 100) + '%'; } }
   };
   function ajustar(campo, v) {
     var a = AJUSTES[campo];
@@ -45,8 +45,8 @@
   }
   function salvarAjustes(a) { try { localStorage.setItem('prevquedas.ajustes', JSON.stringify(a)); } catch (e) {} }
   console.assert(ajustar('altura', 1.23) === 1.25 && ajustar('altura', 9) === 1.6 && ajustar('altura', 'x') === 1, 'ajustar');
-  console.assert(ajustar('visao', 1.23) === 1.25 && ajustar('visao', 2) === 1.3 && ajustar('visao', 0.5) === 1 &&
-    ajustar('visao', undefined) === 1.15 && AJUSTES.visao.texto(1.15) === '+15%', 'ajustar visao');
+  console.assert(ajustar('visao', 1.23) === 1.25 && ajustar('visao', 2) === 1.6 && ajustar('visao', 0.5) === 1 &&
+    ajustar('visao', undefined) === 1.3 && AJUSTES.visao.texto(1.3) === '+30%', 'ajustar visao');
   var visao = AJUSTES.visao.padrao; // fator do campo de visao, lido ao entrar (start)
 
   // ------------------------------------------------------------------ audio
