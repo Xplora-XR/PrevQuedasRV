@@ -197,7 +197,7 @@ window.PREV_DATA = {
         100
        ],
        "materials": [
-        "branco"
+        "parede"
        ],
        "mesh": {
         "model": "quarto",
@@ -301,7 +301,7 @@ window.PREV_DATA = {
         100
        ],
        "materials": [
-        "branco"
+        "parede"
        ],
        "mesh": {
         "model": "quarto",
@@ -646,7 +646,7 @@ window.PREV_DATA = {
         100
        ],
        "materials": [
-        "branco"
+        "parede"
        ],
        "mesh": {
         "model": "quarto",
@@ -776,7 +776,7 @@ window.PREV_DATA = {
         100
        ],
        "materials": [
-        "branco"
+        "parede"
        ],
        "mesh": {
         "model": "quarto",
@@ -1678,7 +1678,7 @@ window.PREV_DATA = {
         100
        ],
        "materials": [
-        "branco"
+        "parede"
        ],
        "mesh": {
         "model": "quarto-risco",
@@ -2054,7 +2054,7 @@ window.PREV_DATA = {
         100
        ],
        "materials": [
-        "branco"
+        "parede"
        ],
        "mesh": {
         "model": "quarto-risco",
@@ -2132,7 +2132,7 @@ window.PREV_DATA = {
         100
        ],
        "materials": [
-        "branco"
+        "parede"
        ],
        "mesh": {
         "model": "quarto-risco",
@@ -2526,7 +2526,7 @@ window.PREV_DATA = {
         100
        ],
        "materials": [
-        "branco"
+        "parede"
        ],
        "mesh": {
         "model": "quarto-risco",
@@ -6169,6 +6169,12 @@ window.PREV_DATA = {
    "opacity": 1,
    "metalness": 0,
    "roughness": 0.5
+  },
+  "parede": {
+   "color": [0.6118, 0.7412, 0.8588],
+   "opacity": 1,
+   "metalness": 0,
+   "roughness": 1
   },
   "branco": {
    "color": [
