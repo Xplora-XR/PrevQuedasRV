@@ -35,7 +35,8 @@ AFRAME.registerComponent('canvas-text', {
     radius: { default: 0 },     // fracao da altura (cantos arredondados)
     weight: { default: '700' },
     family: { default: 'body' }, // 'body' (Plus Jakarta Sans) ou 'display' (Funnel Display)
-    align: { default: 'center' }
+    align: { default: 'center' },
+    icon: { default: '' }       // chave de ICONS, desenhada à esquerda do texto (só com align center)
   },
   init: function () {
     this.canvas = document.createElement('canvas');
@@ -61,15 +62,26 @@ AFRAME.registerComponent('canvas-text', {
       ctx.fill();
     }
     ctx.fillStyle = d.color;
-    // diminui a fonte ate o texto caber na largura
+    // diminui a fonte ate o texto (e o icone) caber na largura
     var px = Math.round(h * d.size);
     var family = d.family === 'display' ? BRAND.display : BRAND.body;
     var font = function () { return d.weight + ' ' + px + 'px ' + family; };
+    var ic = ICONS[d.icon];
+    var extra = function () { return ic ? px * 1.75 : 0; }; // icone (1,3 da fonte) + espaco
     ctx.font = font();
-    while (px > 8 && ctx.measureText(d.text).width > w * 0.94) { px -= 2; ctx.font = font(); }
+    while (px > 8 && ctx.measureText(d.text).width + extra() > w * 0.94) { px -= 2; ctx.font = font(); }
     ctx.textBaseline = 'middle';
     ctx.textAlign = d.align;
     var x = d.align === 'left' ? 0 : d.align === 'right' ? w : w / 2;
+    if (ic) {
+      var is = px * 1.3, x0 = (w - ctx.measureText(d.text).width - extra()) / 2;
+      ctx.save();
+      ctx.translate(x0, (h - is) / 2); ctx.scale(is / 24, is / 24);
+      ctx.strokeStyle = d.color; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ic.forEach(function (path) { ctx.stroke(new Path2D(path)); });
+      ctx.restore();
+      ctx.textAlign = 'left'; x = x0 + extra();
+    }
     ctx.fillText(d.text, x, h / 2);
     this.texture.needsUpdate = true;
     this.mesh.scale.set(d.width, d.height, 1);
@@ -266,7 +278,7 @@ AFRAME.registerComponent('look-down-menu', {
   schema: { enabled: { default: false }, pitch: { default: -70 } },
   init: function () {
     var b = this.button = document.createElement('a-entity');
-    b.setAttribute('canvas-text', { text: 'Voltar ao menu', width: 0.5, height: 0.16, size: 0.55, color: BRAND.floral, background: BRAND.dusk, radius: 0.5 });
+    b.setAttribute('canvas-text', { text: 'Voltar ao menu', icon: 'home', width: 0.4, height: 0.128, size: 0.4, color: BRAND.floral, background: BRAND.dusk, radius: 0.5 });
     b.object3D.visible = false;
     this.el.appendChild(b);
     var self = this;
@@ -312,6 +324,7 @@ AFRAME.registerComponent('look-down-menu', {
 var ICONS = { // traço em grade 24 x 24, como os ícones do app (DESIGN.md, Shapes)
   bed: ['M3 6v12', 'M3 15h18', 'M21 18v-5.5a2.5 2.5 0 0 0-2.5-2.5H10v5', 'M8 11.5a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0'],
   toilet: ['M8.5 3h7v6h-7z', 'M4 9h16c0 3.9-3.1 7-7 7h-2c-3.9 0-7-3.1-7-7z', 'M8.5 16l-1 5h9l-1-5'],
+  home: ['M3 10.5 12 3l9 7.5', 'M5 9v11h5v-6h4v6h5V9'], // o mesmo do botão de início (index.html)
   houses: ['M3 11l5-4.5 5 4.5', 'M4.5 10v8h7v-8', 'M13 8.5l4-3.5 4 3.5', 'M14.5 7.5V18H20V7.5'],
   play: ['M8 5.5v13l10.5-6.5z'],
   pause: ['M8.5 5.5v13', 'M15.5 5.5v13']
