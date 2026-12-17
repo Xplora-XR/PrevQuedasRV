@@ -26,9 +26,13 @@
   var semRede = false; // a ultima lista veio do cache, nao da rede
 
   // ------------------------------------------------------------------ ajustes
-  // Ajuste de visualizacao do Facilitador, salvo no aparelho. A altura dos olhos (E.EYE) vale para
+  // Ajustes de visualizacao do Facilitador, salvos no aparelho. A altura dos olhos (E.EYE) vale para
   // todos os modos: com rastreamento de rotacao e posicao ela se cancela e vale a altura real da pessoa (ver placeXr).
-  var AJUSTES = { altura: { min: 0.8, max: 1.6, passo: 0.05, padrao: 1.0 } };
+  // O campo de visao (visao) amplia o do perfil do visor so no Cardboard (ver xr-tracking).
+  var AJUSTES = {
+    altura: { min: 0.8, max: 1.6, passo: 0.05, padrao: 1.0, texto: function (v) { return v.toFixed(2).replace('.', ',') + ' m'; } },
+    visao: { min: 1.0, max: 1.3, passo: 0.05, padrao: 1.15, texto: function (v) { return '+' + Math.round((v - 1) * 100) + '%'; } }
+  };
   function ajustar(campo, v) {
     var a = AJUSTES[campo];
     v = Math.round(+v / a.passo) * a.passo;
@@ -37,10 +41,13 @@
   function lerAjustes() {
     var o = {};
     try { o = JSON.parse(localStorage.getItem('prevquedas.ajustes')) || {}; } catch (e) {}
-    return { altura: ajustar('altura', o.altura) };
+    return { altura: ajustar('altura', o.altura), visao: ajustar('visao', o.visao) };
   }
   function salvarAjustes(a) { try { localStorage.setItem('prevquedas.ajustes', JSON.stringify(a)); } catch (e) {} }
   console.assert(ajustar('altura', 1.23) === 1.25 && ajustar('altura', 9) === 1.6 && ajustar('altura', 'x') === 1, 'ajustar');
+  console.assert(ajustar('visao', 1.23) === 1.25 && ajustar('visao', 2) === 1.3 && ajustar('visao', 0.5) === 1 &&
+    ajustar('visao', undefined) === 1.15 && AJUSTES.visao.texto(1.15) === '+15%', 'ajustar visao');
+  var visao = AJUSTES.visao.padrao; // fator do campo de visao, lido ao entrar (start)
 
   // ------------------------------------------------------------------ audio
   // Um unico elemento para as narracoes: tocar uma nova interrompe a anterior.
@@ -440,7 +447,9 @@
   // ------------------------------------------------------------------ entrada
   var started = false; // o tutorial e os links ?cena/?amb valem so na primeira entrada
   function start() {
-    E.setEye(lerAjustes().altura);
+    var aj = lerAjustes();
+    E.setEye(aj.altura);
+    visao = aj.visao;
     document.getElementById('intro').hidden = true;
     document.getElementById('btn-toggle-stereo').hidden = !xrSupported;
     document.getElementById('btn-home').hidden = false;
@@ -513,7 +522,15 @@
         recenterView(poseQuat(pose.transform));
         applyXrHeight(pose.transform.position.y);
       }
-      if (xrTrack === 'rot') placeXr(pose.transform);
+      if (xrTrack !== 'rot') return;
+      placeXr(pose.transform);
+      // Campo de visao: o three.js copia a projecao do aparelho a cada quadro antes do tick,
+      // entao dividir a escala daqui nao acumula. [0] e [5] mantem o deslocamento de cada olho.
+      sceneEl.renderer.xr.getCamera().cameras.forEach(function (c) {
+        var m = c.projectionMatrix.elements;
+        m[0] /= visao; m[5] /= visao;
+        c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
+      });
     }
   });
   sceneEl.setAttribute('xr-tracking', '');
@@ -557,7 +574,7 @@
   function mostrarAjustes() {
     ajustesEl.querySelectorAll('.ajuste').forEach(function (div) {
       var campo = div.dataset.campo, a = AJUSTES[campo], v = ajustes[campo];
-      div.querySelector('output').textContent = v.toFixed(2).replace('.', ',') + ' m';
+      div.querySelector('output').textContent = a.texto(v);
       div.querySelector('[data-passo="-1"]').disabled = v <= a.min;
       div.querySelector('[data-passo="1"]').disabled = v >= a.max;
     });
@@ -578,7 +595,7 @@
   document.getElementById('btn-ajustes').addEventListener('click', function () { abrirAjustes(true); });
   document.getElementById('btn-ajustes-voltar').addEventListener('click', function () { abrirAjustes(false); });
   document.getElementById('btn-ajustes-padrao').addEventListener('click', function () {
-    ajustes = { altura: AJUSTES.altura.padrao };
+    ajustes = { altura: AJUSTES.altura.padrao, visao: AJUSTES.visao.padrao };
     salvarAjustes(ajustes);
     mostrarAjustes();
   });

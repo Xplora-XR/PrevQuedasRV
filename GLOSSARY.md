@@ -27,7 +27,7 @@ O que o aparelho percebe da cabeça do Visitante: **só rotação** (Cardboard, 
 _Avoid_: 3DoF/6DoF fora de contexto técnico
 
 **Ajustes de visualização**:
-Altura dos olhos, escolhida pelo Facilitador. Valem só com Rastreamento só rotação; com rotação e posição vale a altura real da pessoa. A altura é da pessoa, não do Ambiente.
+Altura dos olhos e Campo de visão, escolhidos pelo Facilitador. Valem só com Rastreamento só rotação; com rotação e posição valem a altura real da pessoa e o campo de visão do próprio óculos. A altura é da pessoa, não do Ambiente. O **Campo de visão** amplia, só no Cardboard, o campo de visão do perfil do visor (de +0% a +30%), para os objetos não parecerem perto demais; Sem óculos a câmera usa sempre 80°.
 _Avoid_: configurações, calibração
 
 **Tela de entrada**:
