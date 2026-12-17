@@ -15,7 +15,7 @@
  *   nodes: [ { id, name, position, rotation(quat), scale, hidden,
  *              mesh: {model,name} (Unity) | {file:'url.glb'} | {primitive:'box'|'cylinder'|'sphere'|'plane'|'marker', color},
  *              materials:[id], box:{center,size}, light:{...},
- *              interactive: { kind:'risco'|'prevencao'|'info', title, text, audio, action: null|'menu'|'amb:<id>' },
+ *              interactive: { kind:'risco'|'prevencao'|'info', title, text, audio, action: null|'teleport'|'tp:<id>'|'amb:<id>' },
  *              children:[...] } ]
  *   -- type 'photo'
  *   photo: 'url.jpg' (equiretangular), hotspots: [ { id, name, yaw, pitch, interactive } ]
@@ -69,12 +69,11 @@
     return { yaw: THREE.MathUtils.radToDeg(Math.atan2(d.x, d.z)), pitch: THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(d.y, -1, 1))) };
   }
 
-  // Interacao no formato novo (aceita o formato exportado do Unity: {audio, hover, scene})
+  // Interacao no formato novo (aceita o formato exportado do Unity: {audio, hover})
   function normInteractive(it) {
     if (!it) return null;
     var kind = it.kind || (it.hover === 'risco' ? 'risco' : it.hover === 'prevencao' ? 'prevencao' : 'info');
     var action = it.action || null;
-    if (!action && it.scene != null) action = (it.scene === 1 || it.scene === 'menu') ? 'menu' : null;
     return { kind: kind, title: it.title || '', text: it.text || '', audio: it.audio || null, action: action, hover: it.hover || null };
   }
 
@@ -755,7 +754,7 @@
   }
 
   // Objetos dos comodos originais que podem ser reutilizados em ambientes novos
-  var SKIP = /^(parede|chao|teto|vidro|janela|porta-|moldura|maçaneta|puxador-porta|icone-home|Cube$)/i;
+  var SKIP = /^(parede|chao|teto|vidro|janela|porta-|moldura|maçaneta|puxador-porta|Cube$)/i;
   // moveis que no Unity sao varias pecas: viram um item unico (grupo) na biblioteca
   var PRESETS = [
     { name: 'Cama completa', scene: '2-Quarto', parts: ['cama', 'cabeceira-cama', 'pes-cama', 'suporte-cama', 'almofada'] },

@@ -91,12 +91,9 @@ A placa some sozinha quando você olha para outro lado.
 
 ## 6. Como voltar ao menu
 
-Há duas formas:
+Em qualquer cômodo, **olhe para os seus pés**. Aparece o botão **Voltar ao menu**. Mantenha a mira nele até o anel fechar.
 
-- **Olhe para os seus pés.** Aparece um botão **⌂ Menu**. Mantenha a mira nele.
-- Nos cômodos originais, procure o **ícone de casinha** no cenário (no banheiro, fica em cima do vaso).
-
-![Botão Menu ao olhar para baixo](img/app-menu-baixo.png)
+![Botão Voltar ao menu ao olhar para baixo](img/app-menu-baixo.png)
 
 ## 7. Com o óculos Cardboard
 
