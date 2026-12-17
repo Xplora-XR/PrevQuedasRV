@@ -8,7 +8,7 @@ web
 
 ## Users
 
-- **Facilitador** (profissional de saúde ou alguém da equipe): segura o celular, escolhe o Modo de visualização na Tela de entrada, ajusta a altura dos olhos e entrega o Cardboard ao Visitante. É quem opera a Tela de entrada, com um toque rápido.
+- **Facilitador** (profissional de saúde ou alguém da equipe): segura o celular, escolhe o Modo de visualização na Tela de entrada, ajusta a altura dos olhos e o campo de visão e entrega o Cardboard ao Visitante. É quem opera a Tela de entrada, com um toque rápido.
 - **Visitante**: em geral uma pessoa idosa, que percorre os cômodos em RV e aprende a reconhecer riscos de queda em casa. Às vezes abre o app sozinho pelo QR code.
 - **Equipe** (Editor, no PC): cria e publica Ambientes. Fora do App do visitante.
 

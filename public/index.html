@@ -85,7 +85,15 @@
           <button type="button" data-passo="1" aria-label="Aumentar altura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
         </div>
       </div>
-      <p class="hint">No óculos de RV (Meta Quest) a altura é a real da pessoa; este ajuste não se aplica.</p>
+      <div class="ajuste" data-campo="visao">
+        <span id="lbl-visao">Campo de visão</span>
+        <div class="stepper" role="group" aria-labelledby="lbl-visao">
+          <button type="button" data-passo="-1" aria-label="Diminuir campo de visão"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <output aria-live="polite"></output>
+          <button type="button" data-passo="1" aria-label="Aumentar campo de visão"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+        </div>
+      </div>
+      <p class="hint">No Cardboard valem os dois ajustes. No óculos de RV (Meta Quest) valem a altura real da pessoa e o campo de visão do próprio óculos. Sem óculos, só a altura.</p>
       <button id="btn-ajustes-padrao" type="button" class="secondary">Restaurar padrão</button>
       <button id="btn-ajustes-voltar" type="button" class="primary">Voltar</button>
     </div>
@@ -218,7 +226,7 @@
     <!-- Rig da camera: rig (posicao/rotacao da cena) > recentro (gira para a direcao inicial) > camera -->
     <a-entity id="rig">
       <a-entity id="recenter" look-down-menu>
-        <a-entity id="camera" camera="fov: 65; near: 0.05; far: 100" look-controls="pointerLockEnabled: false; magicWindowTrackingEnabled: true; touchEnabled: false" wasd-controls="enabled: false">
+        <a-entity id="camera" camera="fov: 80; near: 0.05; far: 100" look-controls="pointerLockEnabled: false; magicWindowTrackingEnabled: true; touchEnabled: false" wasd-controls="enabled: false">
           <a-entity id="cursor"
             cursor="fuse: true; fuseTimeout: 1000; rayOrigin: entity"
             raycaster="objects: .clickable; far: 30; interval: 0"
