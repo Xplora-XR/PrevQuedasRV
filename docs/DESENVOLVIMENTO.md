@@ -430,6 +430,23 @@ O reflexo vem de `banheiro-reflexo.jpg`, uma foto 360° fixa do próprio banheir
 
 Ela só precisa ser refeita se o banheiro original mudar.
 
+### Espelho dos banheiros
+
+O espelho acima da pia é metal liso (`metalness: 1`, `roughness: 0`), e sem algo para refletir ele sai preto. Por isso os materiais `espelho` (Banheiro adaptado) e `espelho-risco` (Banheiro com riscos) têm um campo `envMap`: uma foto 360° fixa do cômodo, como a da poça (ADR 0007). Em `material()`, todo material com `envMap` (fora a água) vira `MeshBasicMaterial`: só a foto tingida pela cor, sem luz. O `MeshStandardMaterial` passaria a foto pelo PMREM, que reduz cada 90° a 1/4 da largura da foto, e o reflexo ficava embaçado de perto. Cada cena tem a sua foto, para o banheiro adaptado não refletir os riscos:
+
+| Material | Foto |
+|---|---|
+| `espelho` | `assets/textures/banheiro-espelho.jpg` |
+| `espelho-risco` | `assets/textures/banheiro-risco-espelho.jpg` |
+
+Como elas foram feitas, em `index.html?modo=magic&juntar=0` (com `?juntar=0` o espelho continua uma malha separada):
+
+- câmera 360° (`CubeCamera`) no centro da caixa envolvente do espelho, 5 cm à frente da face voltada para a câmera inicial, com o espelho e o rig escondidos;
+- mesma conversão da foto da poça, mas em 2048×1024 (o espelho amplia o reflexo; em 1024×512 ficava embaçado): equirretangular em sRGB, convenção do three.js, JPG com qualidade 85;
+- depois, `npm run pwa`.
+
+O reflexo não tem paralaxe: ele se comporta como se o cômodo estivesse longe e desliza um pouco quando a pessoa mexe a cabeça. A pessoa também não aparece nele, porque não há avatar. As fotos só precisam ser refeitas se o banheiro mudar. A foto 360° "Banheiro da Dona Maria" foi renderizada antes disso e ainda mostra o espelho preto.
+
 ### Tapete do banheiro com riscos
 
 O tapete é uma toalha usada como tapete, com fiapos, franja nas pontas curtas e 4 dobras de quem chutou a ponta mais perto da câmera inicial. Essa ponta fica quase embaixo dos pés: olhando para ela, passa-se do −70° do botão "Menu". A malha e as texturas saíram de `tools/gerar-tapete.js` (Node puro):

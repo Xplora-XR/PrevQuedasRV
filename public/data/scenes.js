@@ -5071,9 +5071,9 @@ window.PREV_DATA = {
         100
        ],
        "materials": [
-        "espelho",
-        "espelho",
-        "espelho"
+        "espelho-risco",
+        "espelho-risco",
+        "espelho-risco"
        ],
        "mesh": {
         "model": "banheiro-risco",
@@ -6082,7 +6082,19 @@ window.PREV_DATA = {
    ],
    "opacity": 1,
    "metalness": 1,
-   "roughness": 0
+   "roughness": 0,
+   "envMap": "assets/textures/banheiro-espelho.jpg"
+  },
+  "espelho-risco": {
+   "color": [
+    0.8396,
+    0.8396,
+    0.8396
+   ],
+   "opacity": 1,
+   "metalness": 1,
+   "roughness": 0,
+   "envMap": "assets/textures/banheiro-risco-espelho.jpg"
   },
   "piso": {
    "color": [

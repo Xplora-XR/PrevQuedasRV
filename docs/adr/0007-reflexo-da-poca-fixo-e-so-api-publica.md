@@ -20,3 +20,4 @@ Escolhemos o material de água montado só com propriedades públicas do three.j
 - Se a imagem 360° não carregar, a poça continua visível como mancha úmida, só sem reflexo.
 - Os PNGs da poça não podem ser editados à mão, porque a cor está pré-multiplicada. Eles saem de `node tools/gerar-poca.js`.
 - O campo `water` existe só em `scenes.js`. Ambientes criados no editor não têm água refletiva.
+- O espelho dos dois banheiros usa o mesmo método (#54): um campo `envMap` em qualquer material de `scenes.js`, com uma foto 360° fixa capturada na frente do espelho, uma por cena, para o banheiro adaptado não refletir os riscos. Ele usa `MeshBasicMaterial` com fotos de 2048×1024: no `MeshStandardMaterial`, o PMREM reduzia a foto e o espelho, que amplia o reflexo, ficava embaçado. A foto da poça não serve, porque foi tirada a 2 cm do chão. Como o `Reflector` continua descartado, o espelho não tem paralaxe e não mostra a pessoa.
