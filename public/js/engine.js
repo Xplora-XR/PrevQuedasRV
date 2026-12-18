@@ -158,6 +158,9 @@
     var d = DATA.materials[id];
     if (!d) return null;
     if (d.water) return (materialCache[id] = waterMaterial(id, d));
+    // espelho: so a foto 360 tingida pela cor, sem luz. O MeshStandardMaterial passaria a foto pelo PMREM,
+    // que reduz cada 90 graus a 1/4 da largura da foto e deixa o reflexo embacado de perto (ADR 0007)
+    if (d.envMap) return (materialCache[id] = new THREE.MeshBasicMaterial({ name: id, color: srgb(d.color), envMap: reflection(d.envMap) }));
     // sem reflexo, superficie muito lisa fica preta (nao ha ambiente para refletir): por isso o minimo de 0.15
     var m = new THREE.MeshStandardMaterial({
       name: id, color: srgb(d.color), metalness: d.metalness, roughness: Math.max(0.15, d.roughness),
@@ -172,6 +175,12 @@
     return m;
   }
   var hoverCache = {};
+  // foto 360 fixa do comodo usada como reflexo (ADR 0007)
+  function reflection(url) {
+    var env = texture(url, null, null, true);
+    env.mapping = THREE.EquirectangularReflectionMapping;
+    return env;
+  }
   /*
    * Agua (a poca do banheiro com riscos). No blending normal o alfa multiplica tambem o reflexo, e
    * agua transparente ficaria sem reflexo. Por isso a cor da textura ja vem multiplicada pelo alfa
@@ -181,8 +190,7 @@
    */
   function waterMaterial(id, d) {
     var map = texture(d.map, d.repeat, d.offset, false);
-    var env = texture(d.envMap, null, null, true);
-    env.mapping = THREE.EquirectangularReflectionMapping;
+    var env = reflection(d.envMap);
     return new THREE.MeshPhysicalMaterial({
       name: id, color: srgb(d.color), opacity: d.opacity, metalness: 0, roughness: d.roughness,
       map: map, specularIntensityMap: map, normalMap: texture(d.normalMap, d.repeat, d.offset, false, true),
