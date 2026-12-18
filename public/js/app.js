@@ -63,6 +63,23 @@
   }
   function stopAudio() { narration.pause(); }
 
+  // Click de confirmacao ao selecionar na cena: gerado na hora, em canal proprio (nao corta a narracao).
+  // Nasce suspenso pela politica de autoplay; start() o libera no gesto de entrada.
+  var clickCtx = window.AudioContext ? new AudioContext() : null;
+  function clickSound() {
+    if (!clickCtx) return;
+    var t = clickCtx.currentTime, o = clickCtx.createOscillator(), g = clickCtx.createGain();
+    o.frequency.value = 600; // senoide (padrao), "toc" suave
+    g.gain.setValueAtTime(0.25, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+    o.connect(g).connect(clickCtx.destination);
+    o.start(t); o.stop(t + 0.06);
+  }
+  // A mira e o laser emitem 'click' no cursor e no objeto mirado, e os dois sobem ate a cena: so o objeto conta.
+  sceneEl.addEventListener('click', function (e) {
+    if (e.target.classList.contains('clickable')) clickSound();
+  });
+
   // ------------------------------------------------------------------ placa de texto
   var panel = null;
   function hidePanel() { if (panel && panel.parentNode) panel.parentNode.removeChild(panel); panel = null; }
@@ -456,6 +473,7 @@
     // gesto do usuario: libera o audio
     narration.src = DATA.ui.menuAudio; narration.muted = true;
     var p = narration.play(); if (p && p.then) p.then(function () { narration.pause(); narration.muted = false; }).catch(function () { narration.muted = false; });
+    if (clickCtx) clickCtx.resume();
     if (started) goTo('menu');
     else if (params.has('amb')) goTo('amb:' + params.get('amb'));
     else goTo(params.has('cena') ? parseInt(params.get('cena'), 10) : 0);
