@@ -7,6 +7,8 @@
   <title>Previne Quedas VR</title>
   <link rel="icon" href="assets/marca/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.json">
+  <!-- iOS: ícone da Tela de Início; o maskable tem fundo cheio (o iOS deixa preto o transparente) -->
+  <link rel="apple-touch-icon" href="assets/marca/icone-maskable-512.png">
   <link rel="stylesheet" href="css/app.css">
   <script>
     // Vinheta: decide antes da primeira pintura, para a Tela de entrada não piscar antes dela.
@@ -71,6 +73,7 @@
         <button id="btn-magic" class="secondary" disabled>Ver sem óculos</button>
         <button id="btn-install" class="secondary" hidden>Instalar app</button>
         <p id="install-hint" class="hint" hidden>Para instalar: abra no Chrome → ⋮ → Instalar app</p>
+        <p id="aviso-giroscopio" class="hint" role="alert" hidden>Sem acesso ao movimento do celular. Feche e abra o site de novo e toque em Permitir.</p>
       </div>
     </div>
     <!-- Ajuste de visualizacao (Facilitador): so vale com rastreamento so rotacao -->

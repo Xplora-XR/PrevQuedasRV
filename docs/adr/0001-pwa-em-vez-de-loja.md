@@ -6,7 +6,7 @@ O cliente quer que o App do visitante seja instalado no Android com um toque e a
 
 - **TWA (Trusted Web Activity) na Play Store**: é a mesma PWA embrulhada para a loja. Ficou para depois. Exige `/.well-known/assetlinks.json` na raiz do domínio, o que é inviável em `*.github.io/PrevQuedasRV/` e exige domínio próprio, além de conta Play e teste fechado (12 testadores por 14 dias). A PWA é pré-requisito, então nada se perde.
 - **Wrapper nativo com os arquivos embutidos** (React Native WebView, já previsto em `docs/DESENVOLVIMENTO.md`, ou Capacitor): funciona offline desde a instalação, mas cada Ambiente novo exige uma nova versão na loja.
-- **iOS**: fora do escopo por enquanto. A App Store costuma rejeitar apps que são só um site embrulhado.
+- **iOS**: fora do escopo por enquanto. A App Store costuma rejeitar apps que são só um site embrulhado. Depois o iPhone passou a ser atendido como PWA pela Tela de Início (ADR 0008).
 
 ## Consequences
 

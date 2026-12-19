@@ -40,7 +40,7 @@ Escolha como usar:
   uma para cada olho. Coloque o celular deitado (na horizontal) dentro do óculos. Este botão só aparece em
   aparelhos com WebXR; nos outros (como o iPhone), use **Ver sem óculos**.
 - **Ver sem óculos**: o celular funciona como uma "janela". Mova o celular para olhar em volta.
-  No computador, arraste com o mouse.
+  No iPhone, toque em **Permitir** quando ele pedir acesso ao movimento. No computador, arraste com o mouse.
 
 ## 2. Vídeo de apresentação
 
@@ -393,6 +393,8 @@ O ambiente importado chega como **rascunho**. Marque **Mostrar no app** para pub
 **O celular não mexe a imagem quando eu viro.**
 Abra pelo endereço **http://localhost:8080** com o cabo USB conectado (`npm run phone`). Por segurança,
 o navegador só libera o sensor de movimento nesse endereço, ou em sites com `https`.
+No iPhone, o app também precisa da permissão de movimento. Se alguém tocou em "Não permitir", feche e abra o
+site de novo e toque em **Permitir**.
 
 **Não ouço os áudios.**
 Confira o volume do celular e se ele não está no silencioso. O som só é liberado depois que a pessoa toca
