@@ -584,8 +584,8 @@
   function startVR() { enterNativeVR(); start(); }
   document.getElementById('btn-xr').addEventListener('click', startVR);
   document.getElementById('btn-cardboard').addEventListener('click', startVR);
-  // iOS 13+: o giroscopio so chega depois de pedir permissao no toque, e o look-controls do A-Frame
-  // so o liga com este evento (issue #56). Entra sem esperar a resposta: o audio precisa do toque ainda valendo.
+  // iOS 13+: o Safari so entrega o giroscopio depois de pedir permissao no toque; o evento e o que o look-controls
+  // do A-Frame espera (ADR 0008). Entra sem esperar a resposta: o audio precisa do toque ainda valendo.
   var avisoGiroscopio = document.getElementById('aviso-giroscopio');
   function semGiroscopio() { goHome(); avisoGiroscopio.hidden = false; }
   function startMagic() {
