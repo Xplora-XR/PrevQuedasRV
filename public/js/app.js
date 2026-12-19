@@ -584,7 +584,22 @@
   function startVR() { enterNativeVR(); start(); }
   document.getElementById('btn-xr').addEventListener('click', startVR);
   document.getElementById('btn-cardboard').addEventListener('click', startVR);
-  document.getElementById('btn-magic').addEventListener('click', start);
+  // iOS 13+: o Safari so entrega o giroscopio depois de pedir permissao no toque; o evento e o que o look-controls
+  // do A-Frame espera (ADR 0008). Entra sem esperar a resposta: o audio precisa do toque ainda valendo.
+  var avisoGiroscopio = document.getElementById('aviso-giroscopio');
+  function semGiroscopio() { goHome(); avisoGiroscopio.hidden = false; }
+  function startMagic() {
+    avisoGiroscopio.hidden = true;
+    var D = window.DeviceOrientationEvent;
+    if (D && D.requestPermission) {
+      D.requestPermission().then(function (r) {
+        if (r === 'granted') sceneEl.emit('deviceorientationpermissiongranted');
+        else semGiroscopio();
+      }).catch(semGiroscopio);
+    }
+    start();
+  }
+  document.getElementById('btn-magic').addEventListener('click', startMagic);
 
   // ------------------------------------------------------------------ tela de Ajustes (so na tela inicial)
   var ajustesEl = document.getElementById('ajustes');
@@ -624,7 +639,7 @@
   var btnInstall = document.getElementById('btn-install');
   var installHint = document.getElementById('install-hint');
   var installPrompt = null;
-  var installed = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || !!window.ReactNativeWebView;
+  var installed = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true || !!window.ReactNativeWebView;
   // Marca no localStorage (compartilhado entre o app instalado e o Chrome): numa aba do Chrome com o app
   // ja instalado o Chrome nao avisa nada, e a marca evita mostrar a instrucao de instalar.
   function markInstalled(on) { try { if (on) localStorage.setItem('prevquedas.instalado', '1'); else localStorage.removeItem('prevquedas.instalado'); } catch (e) {} }
@@ -650,7 +665,13 @@
   });
   // shortcut: a marca fica se o app for desinstalado e o link aberto fora do Chrome (sem aviso do Chrome que a apague):
   // ai a instrucao nao aparece. Se incomodar, trocar por navigator.getInstalledRelatedApps() (exige URL absoluta no manifest).
-  if (!installed && !wasInstalled() && /Android/i.test(navigator.userAgent)) {
+  // iPhone/iPad (o iPadOS se diz Mac): o Safari nao tem aviso nem API de instalar, so a instrucao.
+  // O app instalado tem localStorage separado do Safari, entao a instrucao continua no Safari depois de instalar.
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (!installed && ios) {
+    installHint.textContent = 'Para instalar: no Safari, toque em Compartilhar → Adicionar à Tela de Início';
+    installHint.hidden = false;
+  } else if (!installed && !wasInstalled() && /Android/i.test(navigator.userAgent)) {
     setTimeout(function () { if (!installPrompt && !installed) installHint.hidden = false; }, 3000);
   }
   document.getElementById('btn-toggle-stereo').addEventListener('click', function (e) {
